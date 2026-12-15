@@ -1,6 +1,6 @@
 # MedAgenda
 
-Application de bureau pour gérer les patients, les praticiens et les rendez-vous d’un cabinet fictif. Le client JavaFX communique par TCP avec le serveur, qui conserve les données dans H2.
+Application de bureau pour gérer les patients, les praticiens et les rendez-vous d’un cabinet fictif. Le client JavaFX communique par TCP avec le serveur, qui utilise H2 par défaut et prend aussi en charge MySQL.
 
 ## Installation
 
@@ -55,7 +55,28 @@ mvn javafx:run
 
 Quand Maven affiche `javafx-maven-plugin:0.0.8:run`, passez à la fenêtre **MedAgenda**. Connectez-vous à `127.0.0.1` sur le port `5050`. Pour ouvrir un second client, répétez la commande dans un autre terminal.
 
-Pour arrêter l’application, fermez les clients, puis appuyez sur `Ctrl+C` dans le terminal du serveur. La base est conservée dans `data/medagenda.mv.db`.
+Pour arrêter l’application, fermez les clients, puis appuyez sur `Ctrl+C` dans le terminal du serveur. La base H2 est conservée dans `data/medagenda.mv.db`.
+
+## MySQL Workbench
+
+Sur MySQL Server 8.0.16 ou plus récent, créez une base vide depuis Workbench ou le client MySQL.
+
+```sql
+CREATE DATABASE IF NOT EXISTS medagenda CHARACTER SET utf8mb4;
+```
+
+Le compte MySQL doit avoir les droits `CREATE`, `REFERENCES`, `SELECT`, `INSERT`, `UPDATE` et `DELETE` sur cette base. Sous Bash, créez `.env` à partir de [`.env.example`](.env.example) et renseignez l’URL, l’identifiant et le mot de passe. Git ignore `.env`. Dans le terminal du serveur, chargez les variables puis démarrez MedAgenda.
+
+```bash
+set -a
+source ./.env
+set +a
+mvn compile exec:java
+```
+
+Sous PowerShell, définissez `$env:MEDAGENDA_DB_URL`, `$env:MEDAGENDA_DB_USER` et `$env:MEDAGENDA_DB_PASSWORD` dans le terminal du serveur avant de lancer la même commande Maven.
+
+Le serveur crée les tables à partir du [schéma MySQL](src/main/resources/schema-mysql.sql) et initialise une base vide avec les données de démonstration. Dans Workbench, connectez-vous en **Standard TCP/IP** sur `127.0.0.1:3306` et actualisez **Schemas** pour afficher `medagenda`. Le client JavaFX se connecte toujours au serveur MedAgenda sur le port `5050`. Les données H2 restent dans leur fichier.
 
 ## Démonstration
 

@@ -1,4 +1,7 @@
 /target/
 /data/
+/.env
+/.env.*
+!/.env.example
 /.idea/
 *.iml

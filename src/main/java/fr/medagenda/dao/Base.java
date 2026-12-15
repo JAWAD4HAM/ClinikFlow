@@ -9,12 +9,15 @@ import java.util.Objects;
 
 public final class Base implements AutoCloseable {
     private final String url;
+    private final boolean mysql;
     private final Connection ancrage;
 
     public Base(String url) throws SQLException, IOException {
         this.url = url;
+        mysql = url.startsWith("jdbc:mysql:");
+        String fichierSchema = mysql ? "/schema-mysql.sql" : "/schema.sql";
         ancrage = ouvrir();
-        try (var schema = Objects.requireNonNull(Base.class.getResourceAsStream("/schema.sql"))) {
+        try (var schema = Objects.requireNonNull(Base.class.getResourceAsStream(fichierSchema))) {
             for (String instruction : new String(schema.readAllBytes(), StandardCharsets.UTF_8).split(";")) {
                 if (!instruction.isBlank()) {
                     modifier(ancrage, instruction);
@@ -32,6 +35,14 @@ public final class Base implements AutoCloseable {
     }
 
     private Connection ouvrir() throws SQLException {
+        if (mysql) {
+            String utilisateur = System.getenv("MEDAGENDA_DB_USER");
+            String motDePasse = System.getenv("MEDAGENDA_DB_PASSWORD");
+            if (utilisateur == null || utilisateur.isBlank() || motDePasse == null || motDePasse.isEmpty()) {
+                throw new SQLException("Définissez MEDAGENDA_DB_USER et MEDAGENDA_DB_PASSWORD pour MySQL.");
+            }
+            return DriverManager.getConnection(url, utilisateur, motDePasse);
+        }
         return DriverManager.getConnection(url, "sa", "");
     }
 

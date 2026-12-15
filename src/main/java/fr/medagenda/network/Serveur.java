@@ -131,7 +131,8 @@ public final class Serveur implements AutoCloseable {
     public static void main(String[] args) throws Exception {
         InetAddress adresse = InetAddress.getByName(System.getProperty("medagenda.bind", "127.0.0.1"));
         int port = Integer.getInteger("medagenda.port", PORT);
-        String url = System.getProperty("medagenda.db", "jdbc:h2:file:./data/medagenda");
+        String url = System.getProperty("medagenda.db",
+                System.getenv().getOrDefault("MEDAGENDA_DB_URL", "jdbc:h2:file:./data/medagenda"));
         try (Base base = new Base(url)) {
             CabinetService cabinet = new CabinetService(base);
             cabinet.initialiserDemo();
