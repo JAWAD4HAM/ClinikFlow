@@ -1,28 +1,56 @@
 # MedAgenda
 
-Application desktop en français pour gérer les patients, les praticiens et les rendez-vous d’un cabinet fictif. Le client JavaFX communique avec le serveur par socket TCP. Le serveur applique les droits et accède seul à la base H2 persistante.
+Application de bureau en français pour gérer les patients, les praticiens et les rendez-vous d’un cabinet fictif. Pour l’utiliser sur votre ordinateur, lancez le serveur dans un terminal, puis ouvrez l’interface graphique dans un deuxième terminal.
 
-## Installation et lancement
+## 1. Installer Java 21 et Maven
 
-Installez un JDK 21 et Maven, puis vérifiez que `mvn -v` indique Java 21. JavaFX, H2 et JUnit sont résolus par Maven au premier lancement. Sous Linux, JavaFX utilise GTK 3 et nécessite une session graphique. [Documentation JavaFX](https://openjfx.io/highlights/21/)
+Installez le JDK 21 et Apache Maven. [Télécharger le JDK 21](https://adoptium.net/temurin/releases/?version=21) · [Installer Maven](https://maven.apache.org/install.html)
 
-Depuis le répertoire du projet, compilez et lancez le serveur.
+Sur Linux Mint 22 ou Ubuntu 24.04, vous pouvez utiliser cette commande si ces paquets manquent.
+
+```sh
+sudo apt install openjdk-21-jdk maven libgtk-3-0t64
+```
+
+Ouvrez un terminal dans le dossier du projet qui contient `pom.xml`, puis vérifiez la version de Java utilisée par Maven.
+
+```sh
+mvn -v
+```
+
+La sortie doit indiquer `Java version: 21.x`. Si Maven utilise Java 17 alors que Java 21 est installé, pointez `JAVA_HOME` vers le JDK 21. Sur Linux x86-64 avec OpenJDK installé via APT, exécutez ces commandes dans chaque terminal utilisé pour MedAgenda.
+
+```sh
+export JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64
+export PATH="$JAVA_HOME/bin:$PATH"
+mvn -v
+```
+
+Prévoyez une connexion Internet au premier lancement pour que Maven télécharge les dépendances. Sous Linux, lancez le client depuis votre session de bureau avec GTK 3. [Prérequis de JavaFX 21](https://openjfx.io/highlights/21/)
+
+## 2. Démarrer le serveur
+
+Dans le **terminal 1**, à la racine du projet, lancez cette commande.
 
 ```sh
 mvn compile exec:java
 ```
 
-Dans un deuxième terminal, ouvrez un client.
+Attendez le message `MedAgenda écoute sur 127.0.0.1:5050.` et laissez ce terminal ouvert. Au premier démarrage, le serveur crée la base H2, les comptes fictifs et un agenda de démonstration.
+
+## 3. Ouvrir le client et se connecter
+
+Dans le **terminal 2**, ouvrez le même dossier, puis lancez la fenêtre MedAgenda.
 
 ```sh
 mvn javafx:run
 ```
 
-Lancez la même commande dans un autre terminal pour ouvrir un second client. L’écran de connexion utilise par défaut `127.0.0.1` et le port `5050`.
+Dans la fenêtre **Connexion**, gardez l’**Adresse du serveur** `127.0.0.1` et le **Port** `5050`. Pour essayer l’agenda, saisissez l’identifiant `secretariat` et le mot de passe `SecreDemo21!`, puis cliquez sur **Se connecter**.
 
-Pour une démonstration sur le réseau local, lancez le serveur avec `mvn -Dmedagenda.bind=0.0.0.0 compile exec:java`, puis saisissez son adresse IPv4 locale sur les postes clients. Le port se configure côté serveur avec `-Dmedagenda.port=5050` et côté client à la connexion. Utilisez uniquement le réseau local de démonstration et des données fictives. Les échanges TCP sont en clair.
+Pour essayer deux rôles en même temps, ouvrez un **terminal 3**, relancez `mvn javafx:run` depuis le même dossier et connectez-vous avec le compte praticien ou administrateur.
 
-La base se crée dans `data/medagenda.mv.db`. Au premier démarrage, le serveur crée les comptes, les patients, les horaires et un agenda fictif pour les jours ouvrés à venir. Les lancements suivants reprennent les données existantes. L’option serveur `-Dmedagenda.db=jdbc:h2:file:./data/autre-demo` permet de démarrer une autre démonstration sans toucher à la première base.
+Pour arrêter MedAgenda, fermez les fenêtres clientes, puis tapez `Ctrl+C` dans le terminal du serveur. Les données sont conservées dans `data/medagenda.mv.db` et reprises au prochain démarrage.
 
 ## Comptes fictifs
 
@@ -38,6 +66,29 @@ La base se crée dans `data/medagenda.mv.db`. Au premier démarrage, le serveur 
 - L’administrateur crée et modifie les praticiens, leurs horaires et les créneaux. Il crée, modifie ou désactive les comptes, et importe ou exporte les praticiens.
 
 Un rendez-vous annulé reste visible dans l’historique et les statistiques, et libère son créneau. Un rendez-vous clôturé conserve sa place dans l’agenda. Un horaire ne peut pas être modifié si cela place des créneaux disponibles ou réservés à venir hors de la plage de travail. Une modification des droits, du mot de passe ou de l’état d’un compte oblige celui-ci à se reconnecter.
+
+## Dépannage
+
+| Problème | Que faire |
+| --- | --- |
+| La commande `mvn` est introuvable | Installez Maven ou ajoutez son dossier `bin` au `PATH`, puis ouvrez un nouveau terminal. |
+| Maven indique une autre version de Java ou affiche `release version 21 not supported` | Configurez `JAVA_HOME` avec le JDK 21 et relancez `mvn -v` dans le terminal concerné. |
+| Le client affiche **Serveur inaccessible** | Vérifiez que le terminal du serveur affiche le message d’écoute et que l’adresse et le port saisis correspondent. |
+| Le port `5050` est déjà utilisé | Fermez l’autre serveur MedAgenda ou lancez-le avec un port libre, par exemple `mvn "-Dmedagenda.port=5051" compile exec:java`. Saisissez ensuite `5051` dans le client. |
+
+## Autres configurations
+
+**Plusieurs ordinateurs sur le même réseau local.** Depuis le poste serveur, remplacez `192.168.1.20` par l’adresse IPv4 locale de ce poste, puis lancez la commande suivante. Sur chaque autre poste, ouvrez le client avec `mvn javafx:run` et saisissez l’adresse IPv4 du serveur et le port `5050`. Si le pare-feu du serveur filtre les connexions entrantes, autorisez ce port TCP pour le réseau local de démonstration. Les échanges TCP sont en clair. Utilisez exclusivement des données fictives.
+
+```sh
+mvn "-Dmedagenda.bind=192.168.1.20" compile exec:java
+```
+
+**Une base de démonstration distincte.** Arrêtez le serveur en cours, puis relancez-le avec un autre fichier de base.
+
+```sh
+mvn "-Dmedagenda.db=jdbc:h2:file:./data/autre-demo" compile exec:java
+```
 
 ## Fichiers CSV
 
