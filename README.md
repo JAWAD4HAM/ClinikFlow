@@ -53,7 +53,7 @@ Attendez `MedAgenda écoute sur 127.0.0.1:5050.` et laissez le terminal ouvert.
 mvn javafx:run
 ```
 
-Quand Maven affiche `javafx-maven-plugin:0.0.8:run`, passez à la fenêtre **MedAgenda**. Connectez-vous à `127.0.0.1` sur le port `5050`. Pour ouvrir un second client, répétez la commande dans un autre terminal.
+Quand Maven affiche `javafx-maven-plugin:0.0.8:run`, passez à la fenêtre **MedAgenda** et saisissez vos identifiants. Le client utilise `127.0.0.1:5050` par défaut. Pour ouvrir un second client, répétez la commande dans un autre terminal.
 
 Pour arrêter l’application, fermez les clients, puis appuyez sur `Ctrl+C` dans le terminal du serveur. La base H2 est conservée dans `data/medagenda.mv.db`.
 
@@ -76,7 +76,7 @@ mvn compile exec:java
 
 Sous PowerShell, définissez `$env:MEDAGENDA_DB_URL`, `$env:MEDAGENDA_DB_USER` et `$env:MEDAGENDA_DB_PASSWORD` dans le terminal du serveur avant de lancer la même commande Maven.
 
-Le serveur crée les tables à partir du [schéma MySQL](src/main/resources/schema-mysql.sql) et initialise une base vide avec les données de démonstration. Dans Workbench, connectez-vous en **Standard TCP/IP** sur `127.0.0.1:3306` et actualisez **Schemas** pour afficher `medagenda`. Le client JavaFX se connecte toujours au serveur MedAgenda sur le port `5050`. Les données H2 restent dans leur fichier.
+Le serveur crée les tables à partir du [schéma MySQL](src/main/resources/schema-mysql.sql) et initialise une base vide avec les données de démonstration. Dans Workbench, connectez-vous en **Standard TCP/IP** sur `127.0.0.1:3306` et actualisez **Schemas** pour afficher `medagenda`. Les données H2 restent dans leur fichier.
 
 ## Démonstration
 
@@ -95,7 +95,14 @@ Pour connecter un client depuis un autre poste du réseau local, remplacez l’a
 mvn "-Dmedagenda.bind=192.168.1.20" compile exec:java
 ```
 
-Saisissez cette adresse et le port `5050` dans le client. Si nécessaire, autorisez les connexions TCP entrantes sur ce port pour le réseau local. Le protocole est en clair. Utilisez uniquement des données fictives.
+Définissez la même adresse dans le terminal du client avant de le lancer.
+
+```sh
+export MEDAGENDA_SERVER_HOST=192.168.1.20
+mvn javafx:run
+```
+
+Sous PowerShell, utilisez `$env:MEDAGENDA_SERVER_HOST = '192.168.1.20'`. Si nécessaire, autorisez les connexions TCP entrantes sur le port `5050` pour le réseau local. Le protocole est en clair. Utilisez uniquement des données fictives.
 
 ## Dépannage
 
@@ -103,8 +110,8 @@ Saisissez cette adresse et le port `5050` dans le client. Si nécessaire, autori
 | --- | --- |
 | `mvn` introuvable | Ajoutez le dossier `bin` de Maven au `Path`, puis ouvrez un nouveau terminal. |
 | `UnsupportedClassVersionError` (`65.0` / `61.0`) ou `release version 21 not supported` | Réglez `JAVA_HOME` sur le JDK 21 dans le terminal concerné. |
-| **Serveur inaccessible** | Vérifiez que le serveur écoute et que l’adresse et le port correspondent. |
-| Port `5050` occupé | Lancez le serveur avec `mvn "-Dmedagenda.port=5051" compile exec:java`, puis saisissez `5051` dans le client. |
+| **Serveur inaccessible** | Vérifiez que le serveur écoute et que `MEDAGENDA_SERVER_HOST` et `MEDAGENDA_SERVER_PORT` correspondent à sa configuration. |
+| Port `5050` occupé | Lancez le serveur avec `mvn "-Dmedagenda.port=5051" compile exec:java`. Définissez `MEDAGENDA_SERVER_PORT=5051` dans le terminal du client avant de le lancer. |
 
 ## Tests et référence technique
 

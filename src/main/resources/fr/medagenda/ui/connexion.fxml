@@ -20,16 +20,6 @@
             <TextField fx:id="identifiant" accessibleText="Identifiant"/>
             <Label fx:id="etiquetteSecret" text="Mot de passe" styleClass="etiquette"/>
             <PasswordField fx:id="secret" accessibleText="Mot de passe"/>
-            <HBox spacing="10">
-                <VBox spacing="6" HBox.hgrow="ALWAYS">
-                    <Label fx:id="etiquetteHote" text="Adresse du serveur" styleClass="etiquette"/>
-                    <TextField fx:id="hote" text="127.0.0.1" accessibleText="Adresse du serveur"/>
-                </VBox>
-                <VBox spacing="6" prefWidth="88">
-                    <Label fx:id="etiquettePort" text="Port" styleClass="etiquette"/>
-                    <TextField fx:id="port" text="5050" accessibleText="Port"/>
-                </VBox>
-            </HBox>
             <Button fx:id="connecter" text="Se connecter" styleClass="primaire" defaultButton="true" maxWidth="Infinity"/>
             <Label fx:id="message" styleClass="message-erreur" wrapText="true" maxWidth="Infinity"/>
         </VBox>

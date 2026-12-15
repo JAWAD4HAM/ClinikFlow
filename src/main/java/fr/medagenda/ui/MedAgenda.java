@@ -27,8 +27,6 @@ public final class MedAgenda extends Application {
     Stage fenetre;
     private Scene scene;
     private Client client;
-    private String adresse = "127.0.0.1";
-    private String port = Integer.toString(Serveur.PORT);
 
     @Override
     public void start(Stage stage) {
@@ -52,51 +50,46 @@ public final class MedAgenda extends Application {
         scene.setRoot(vue.racine());
         TextField identifiant = vue.noeud("identifiant");
         PasswordField secret = vue.noeud("secret");
-        TextField hote = vue.noeud("hote");
-        TextField numero = vue.noeud("port");
         Label message = vue.noeud("message");
         vue.<Label>noeud("etiquetteIdentifiant").setLabelFor(identifiant);
         vue.<Label>noeud("etiquetteSecret").setLabelFor(secret);
-        vue.<Label>noeud("etiquetteHote").setLabelFor(hote);
-        vue.<Label>noeud("etiquettePort").setLabelFor(numero);
         Button connecter = vue.noeud("connecter");
         Parent formulaire = vue.noeud("formulaire");
         formulaire.disableProperty().bind(occupe);
         var presentation = vue.noeud("presentation");
         presentation.visibleProperty().bind(scene.widthProperty().greaterThanOrEqualTo(850));
         presentation.managedProperty().bind(presentation.visibleProperty());
-        hote.setText(adresse);
-        numero.setText(port);
         message.setText(information);
         connecter.setOnAction(e -> {
             String login = identifiant.getText().strip();
             String motDePasse = secret.getText();
-            adresse = hote.getText().strip();
-            port = numero.getText().strip();
-            if (login.isEmpty() || motDePasse.isEmpty() || adresse.isEmpty()) {
-                message.setText("Renseignez l’identifiant, le mot de passe et l’adresse du serveur.");
+            if (login.isEmpty() || motDePasse.isEmpty()) {
+                message.setText("Renseignez votre identifiant et votre mot de passe.");
+                (login.isEmpty() ? identifiant : secret).requestFocus();
                 return;
             }
+            String serveur = System.getenv().getOrDefault("MEDAGENDA_SERVER_HOST", "127.0.0.1").strip();
+            String port = System.getenv().getOrDefault("MEDAGENDA_SERVER_PORT", Integer.toString(Serveur.PORT)).strip();
             final int numeroPort;
             try {
                 numeroPort = Integer.parseInt(port);
-                if (numeroPort < 1 || numeroPort > 65535) {
-                    throw new NumberFormatException();
+                if (serveur.isEmpty() || numeroPort < 1 || numeroPort > 65535) {
+                    throw new IllegalArgumentException();
                 }
-            } catch (NumberFormatException ex) {
-                message.setText("Saisissez un port compris entre 1 et 65 535.");
-                numero.requestFocus();
+            } catch (IllegalArgumentException ex) {
+                message.setText("Configuration réseau invalide. Vérifiez les paramètres de lancement du client.");
                 return;
             }
-            String serveur = adresse;
+            message.getStyleClass().remove("message-erreur");
             message.setText("Connexion en cours…");
             executer(() -> new Client(serveur, numeroPort, login, motDePasse), nouveau -> {
                 client = nouveau;
                 secret.clear();
                 scene.setRoot(new Espace(this, nouveau).racine());
             }, erreur -> {
+                message.getStyleClass().add("message-erreur");
                 message.setText(erreur instanceof IOException
-                        ? "Serveur inaccessible. Vérifiez l’adresse, le port et le lancement du serveur."
+                        ? "Serveur inaccessible. Vérifiez que le serveur est démarré et que le client est configuré."
                         : erreur.getMessage());
                 secret.requestFocus();
             });
