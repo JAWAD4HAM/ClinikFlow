@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<VBox xmlns:fx="http://javafx.com/fxml/1" styleClass="formulaire" spacing="12" prefWidth="470">
+    <Label fx:id="titre" styleClass="titre-formulaire" wrapText="true"/>
+    <ScrollPane fitToWidth="true" hbarPolicy="NEVER" VBox.vgrow="ALWAYS">
+        <VBox fx:id="champs" spacing="9" fillWidth="true" styleClass="champs-formulaire"/>
+    </ScrollPane>
+    <Label fx:id="message" styleClass="message-erreur" wrapText="true" managed="false" visible="false"/>
+    <HBox alignment="CENTER_RIGHT" spacing="8">
+        <ProgressIndicator fx:id="attente" maxWidth="22" maxHeight="22" visible="false" managed="false"/>
+        <Button fx:id="fermer" text="Fermer" cancelButton="true"/>
+        <Button fx:id="valider" text="Enregistrer" styleClass="primaire" defaultButton="true"/>
+    </HBox>
+</VBox>

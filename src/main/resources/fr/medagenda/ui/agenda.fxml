@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<VBox xmlns:fx="http://javafx.com/fxml/1" spacing="14">
+    <VBox styleClass="periode" spacing="12">
+        <FlowPane hgap="8" vgap="8" alignment="CENTER_LEFT">
+            <Button fx:id="precedent" text="‹" accessibleText="Période précédente" styleClass="icone"/>
+            <Button fx:id="suivant" text="›" accessibleText="Période suivante" styleClass="icone"/>
+            <Button fx:id="aujourdhui" text="Aujourd’hui" styleClass="tonal"/>
+            <Label fx:id="periode" styleClass="periode-titre"/>
+            <StackPane fx:id="actionPrincipale"/>
+        </FlowPane>
+        <HBox spacing="8" alignment="CENTER_LEFT">
+            <HBox styleClass="segments">
+                <ToggleButton fx:id="jour" text="Jour" styleClass="segment-jour"/>
+                <ToggleButton fx:id="semaine" text="Semaine" styleClass="segment-semaine"/>
+            </HBox>
+            <DatePicker fx:id="date" accessibleText="Date de l’agenda" editable="false" prefWidth="145"/>
+        </HBox>
+        <HBox fx:id="jours" spacing="6"/>
+    </VBox>
+    <FlowPane fx:id="filtres" hgap="8" vgap="8"/>
+    <VBox styleClass="table-surface" VBox.vgrow="ALWAYS">
+        <HBox alignment="CENTER_LEFT" styleClass="table-entete" spacing="8">
+            <Label text="Rendez-vous" styleClass="section"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Label fx:id="compteur" styleClass="compteur"/>
+        </HBox>
+        <TableView fx:id="table" VBox.vgrow="ALWAYS" minHeight="125"/>
+    </VBox>
+    <Label fx:id="detail" styleClass="detail" wrapText="true" maxWidth="Infinity"/>
+    <FlowPane fx:id="actions" hgap="8" vgap="8"/>
+</VBox>

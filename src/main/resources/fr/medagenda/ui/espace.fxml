@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.SVGPath?>
+<BorderPane xmlns:fx="http://javafx.com/fxml/1" styleClass="espace">
+    <left>
+        <VBox fx:id="tiroir" styleClass="tiroir" spacing="22" prefWidth="224">
+            <HBox styleClass="marque-ligne" alignment="CENTER_LEFT" spacing="10">
+                <StackPane styleClass="marque">
+                    <SVGPath content="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z" styleClass="croix"/>
+                </StackPane>
+                <Label fx:id="marque" text="MedAgenda" styleClass="nom-application"/>
+            </HBox>
+            <VBox fx:id="navigation" spacing="6" VBox.vgrow="ALWAYS"/>
+            <VBox fx:id="identite" spacing="4" styleClass="identite">
+                <Label fx:id="compte" styleClass="compte" maxWidth="Infinity"/>
+                <Label fx:id="role" styleClass="role"/>
+            </VBox>
+            <Button fx:id="deconnecter" text="Déconnexion" accessibleText="Déconnexion" styleClass="deconnexion" maxWidth="Infinity"/>
+        </VBox>
+    </left>
+    <center>
+        <VBox styleClass="principal" spacing="18">
+            <VBox spacing="4" styleClass="entete">
+                <Label fx:id="titre" styleClass="titre" wrapText="true"/>
+                <Label fx:id="description" styleClass="description" wrapText="true"/>
+            </VBox>
+            <StackPane fx:id="contenu" VBox.vgrow="ALWAYS"/>
+            <HBox alignment="CENTER_LEFT" spacing="10" styleClass="pied">
+                <ProgressIndicator fx:id="attente" visible="false" managed="false" prefWidth="20" prefHeight="20"/>
+                <Label fx:id="feedback" wrapText="true" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+            </HBox>
+        </VBox>
+    </center>
+</BorderPane>

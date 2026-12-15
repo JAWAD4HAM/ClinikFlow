@@ -1,0 +1,144 @@
+version: 1
+findings:
+  - id: "appcat::java-version-upgrade::5434f3d97150"
+    skill: "appcat::java-version-upgrade"
+    source: "appcat"
+    severity: "medium"
+    title: "Java Version is not the latest LTS"
+    location: "pom.xml"
+    line: 10
+    first_seen: "2026-12-15T00:23:42.022Z"
+    last_seen: "2026-12-15T00:23:42.022Z"
+    state: "new"
+    state_changed_at: "2026-12-15T00:23:42.022Z"
+    state_reason: ""
+    rationale: "The application is not using the latest LTS Java version. It is recommended to consider upgrading to the latest LTS version to take advantage of the newest language features, performance improvements, and extended support timelines.\nUpgrading to the latest LTS version ensures your application benefits from the most recent security enhancements and a longer support lifecycle."
+    evidence: "AppCAT rules: azure-java-version-02000"
+    runs:
+      - "20261215001855"
+    effort: 8
+  - id: "appcat::configuration-management::1ed3cb6667dd"
+    skill: "appcat::configuration-management"
+    source: "appcat"
+    severity: "medium"
+    title: "Environment variables/system properties"
+    location: "src/main/java/fr/medagenda/network/Serveur.java"
+    line: 125
+    occurrences: 2
+    locations:
+      - file: "src/main/java/fr/medagenda/network/Serveur.java"
+        line: 125
+      - file: "src/main/java/fr/medagenda/network/Serveur.java"
+        line: 127
+    first_seen: "2026-12-15T00:23:42.022Z"
+    last_seen: "2026-12-15T00:23:42.022Z"
+    state: "new"
+    state_changed_at: "2026-12-15T00:23:42.022Z"
+    state_reason: ""
+    rationale: "The application uses environment variables/system properties.\n To migrate a Java application that uses environment variables/system properties to Azure, you can follow these recommendations:\n \n * **Identify environment variables and system properties**: Review the usage of environment variables and system properties and externalize them.\n\n * **Add environment variables in Azure**: You can inject any per-service configuration settings into each service as environment variables.\n\n * **Define system properties in JVM options**: Any system properties that the code depends on will need to be defined in JVM options.\n\n * Consider using**Azure App Configuration**: You can also replace the usage of environment variables with **Azure App Configuration**. By migrating to Azure App Configuration, you can centralize and manage your application's configuration settings, making it easier to maintain and update them. Azure App Configuration provides features like versioning, dynamic updates, and integration with Azure Key Vault for secure storage of sensitive configuration values."
+    evidence: "AppCAT rules: azure-system-config-01000"
+    links:
+      - url: "https://learn.microsoft.com/azure/azure-app-configuration"
+        title: "Azure App Configuration documentation"
+      - url: "https://learn.microsoft.com/azure/key-vault"
+        title: "Azure Key Vault documentation"
+      - url: "https://learn.microsoft.com/azure/developer/java/migration/migrate-spring-boot-to-azure-container-apps#configure-per-service-secrets-and-externalized-settings"
+        title: "Configure per-service secrets and externalized settings"
+    runs:
+      - "20261215001855"
+    effort: 3
+  - id: "appcat::remote-communication::14469ee2142c"
+    skill: "appcat::remote-communication"
+    source: "appcat"
+    severity: "medium"
+    title: "Socket communication"
+    location: "src/main/java/fr/medagenda/network/Client.java"
+    line: 6
+    occurrences: 5
+    locations:
+      - file: "src/main/java/fr/medagenda/network/Client.java"
+        line: 6
+      - file: "src/main/java/fr/medagenda/network/Client.java"
+        line: 7
+      - file: "src/main/java/fr/medagenda/network/Serveur.java"
+        line: 9
+      - file: "src/main/java/fr/medagenda/network/Serveur.java"
+        line: 10
+      - file: "src/main/java/fr/medagenda/network/Serveur.java"
+        line: 11
+    first_seen: "2026-12-15T00:23:42.022Z"
+    last_seen: "2026-12-15T00:23:42.022Z"
+    state: "new"
+    state_changed_at: "2026-12-15T00:23:42.022Z"
+    state_reason: ""
+    rationale: "Java sockets are internal endpoints of two-way communications. They are defined by an IP address, port, and protocol (TCP/UDP).\n\nDirect socket communication can complicate cloud deployments when endpoints are fixed, connections are long-lived, or session state is tied to one application instance. Verify service discovery, load balancing, timeouts, retries, and scaling behavior.\n\nRecommendation: Where direct sockets are unnecessary, prefer loosely coupled protocols or managed messaging services for backing service interactions."
+    evidence: "AppCAT rules: socket-communication-00000"
+    runs:
+      - "20261215001855"
+    effort: 8
+  - id: "appcat::local-resource-access::be5185ae627d"
+    skill: "appcat::local-resource-access"
+    source: "appcat"
+    severity: "medium"
+    title: "Localhost Usage"
+    location: "src/main/java/fr/medagenda/network/Serveur.java"
+    line: 125
+    occurrences: 2
+    locations:
+      - file: "src/main/java/fr/medagenda/network/Serveur.java"
+        line: 125
+      - file: "src/main/java/fr/medagenda/ui/MedAgenda.java"
+        line: 30
+    first_seen: "2026-12-15T00:23:42.022Z"
+    last_seen: "2026-12-15T00:23:42.022Z"
+    state: "new"
+    state_changed_at: "2026-12-15T00:23:42.022Z"
+    state_reason: ""
+    rationale: "The app is trying to use localhost, please try to migrate the resource to cloud"
+    evidence: "AppCAT rules: localhost-00004"
+    runs:
+      - "20261215001855"
+    effort: 3
+  - id: "appcat::containerization::bd2411e82bfa"
+    skill: "appcat::containerization"
+    source: "appcat"
+    severity: "high"
+    title: "No Dockerfile found"
+    location: "(unknown)"
+    line: null
+    first_seen: "2026-12-15T00:23:42.022Z"
+    last_seen: "2026-12-15T00:23:42.022Z"
+    state: "new"
+    state_changed_at: "2026-12-15T00:23:42.022Z"
+    state_reason: ""
+    rationale: "No Dockerfile was found in the project. This suggests the application may not yet be containerized. \nConsider creating a Dockerfile to enable container-based replatforming to Azure services such as Azure Container Apps or AKS."
+    evidence: "AppCAT rules: dockerfile-00000"
+    links:
+      - url: "https://www.baeldung.com/java-dockerize-app"
+        title: "Dockerizing a Java Application"
+    runs:
+      - "20261215001855"
+    effort: 3
+  - id: "appcat::remote-communication::30e0d9020b1c"
+    skill: "appcat::remote-communication"
+    source: "appcat"
+    severity: "high"
+    title: "Hardcoded IP Address"
+    location: "src/main/java/fr/medagenda/network/Serveur.java"
+    line: 125
+    occurrences: 2
+    locations:
+      - file: "src/main/java/fr/medagenda/network/Serveur.java"
+        line: 125
+      - file: "src/main/java/fr/medagenda/ui/MedAgenda.java"
+        line: 30
+    first_seen: "2026-12-15T00:23:42.022Z"
+    last_seen: "2026-12-15T00:23:42.022Z"
+    state: "new"
+    state_changed_at: "2026-12-15T00:23:42.022Z"
+    state_reason: ""
+    rationale: "When migrating environments, hard-coded IP addresses may need to be modified or eliminated."
+    evidence: "AppCAT rules: hardcoded-ip-address"
+    runs:
+      - "20261215001855"
+    effort: 3

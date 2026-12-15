@@ -1,0 +1,4 @@
+id,patientId,creneauId,praticienId,debut,fin,motifAdministratif,statut
+101,101,10001,1,2027-02-08T08:15,2027-02-08T08:30,Première consultation,CONFIRME
+102,102,10002,2,2027-02-08T08:30,2027-02-08T08:45,"Suivi, dossier administratif",ANNULE
+103,103,10003,1,2027-02-09T08:15,2027-02-09T08:30,Consultation de contrôle,CLOTURE

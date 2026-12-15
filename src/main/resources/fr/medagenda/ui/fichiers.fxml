@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<VBox xmlns:fx="http://javafx.com/fxml/1" spacing="12" alignment="TOP_LEFT">
+    <VBox fx:id="fichiers" spacing="10" maxWidth="760"/>
+    <Label text="Fichiers UTF-8 avec en-tête. Un import est enregistré uniquement si toutes ses lignes sont valides."
+           styleClass="description" wrapText="true" maxWidth="640"/>
+</VBox>

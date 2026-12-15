@@ -1,0 +1,54 @@
+{
+  "$schema": "../tasks-schema.json",
+  "description": "Execution tasks for upgrading MedAgenda from Java 21 to Java 25 LTS.",
+  "tasks": [
+    {
+      "id": "001-upgrade-java-25",
+      "type": "upgrade",
+      "description": "Upgrade MedAgenda to Java 25 LTS",
+      "reason": "Addresses the assessment Java 21 finding and the user's explicit Java runtime upgrade request.",
+      "requirements": "Addresses issues: Java Version is not the latest LTS. First verify Java 25 is generally available and designated as an LTS release as of 2026-12-15, and verify compatibility of Maven, the Maven compiler plugin, JavaFX 21.0.11, JUnit, H2, and any existing CI, container, runtime, deployment configuration, and documentation with Java 25. Upgrade Java target/compiler configuration and Maven toolchain configuration to Java 25 only when the verification succeeds. Update directly related CI/JDK setup, container base images and runtime settings, deployment/runtime files, and project documentation. Do not upgrade Spring Boot or Spring Framework, and do not change unrelated application architecture or cloud-readiness findings.",
+      "kbId": "java-version-upgrade",
+      "dependencies": [],
+      "skills": [
+        {
+          "name": "java-version-upgrade",
+          "location": "builtin"
+        }
+      ],
+      "successCriteria": {
+        "passBuild": "true",
+        "generateNewUnitTests": "false",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "id": "002-security-cve",
+      "type": "security",
+      "description": "Scan dependencies and remediate upgrade-related vulnerabilities",
+      "reason": "The plan template requires a security/CVE task for modernization work.",
+      "requirements": "Run the dependency security scan for the Maven project after the Java upgrade, assess findings, and remediate vulnerabilities directly introduced or exposed by the upgrade without broadening into unrelated modernization scope.",
+      "dependencies": [
+        "001-upgrade-java-25"
+      ],
+      "skills": [
+        {
+          "name": "cve-remediation",
+          "location": "builtin"
+        }
+      ],
+      "successCriteria": {
+        "passBuild": "true",
+        "generateNewUnitTests": "false",
+        "passUnitTests": "true"
+      }
+    }
+  ],
+  "metadata": {
+    "planName": "java25-lts-upgrade",
+    "projectName": "MedAgenda",
+    "language": "java",
+    "createdAt": "2026-12-15T00:24:33.959Z",
+    "version": "1.0"
+  }
+}

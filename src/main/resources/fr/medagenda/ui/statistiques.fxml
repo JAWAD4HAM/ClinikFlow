@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.chart.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<VBox xmlns:fx="http://javafx.com/fxml/1" spacing="15">
+    <FlowPane fx:id="filtres" hgap="8" vgap="8"/>
+    <FlowPane fx:id="indicateurs" hgap="10" vgap="10"/>
+    <VBox styleClass="table-surface" VBox.vgrow="ALWAYS">
+        <HBox styleClass="table-entete">
+            <Label text="Rendez-vous par praticien" styleClass="section"/>
+        </HBox>
+        <ScrollPane fitToWidth="true" fitToHeight="true" VBox.vgrow="ALWAYS">
+            <BarChart fx:id="graphique" animated="false" legendVisible="false" barGap="4" minHeight="210"
+                      accessibleText="Nombre de rendez-vous par praticien">
+                <xAxis><NumberAxis label="Rendez-vous" minorTickVisible="false" forceZeroInRange="true"/></xAxis>
+                <yAxis><CategoryAxis label="Praticien"/></yAxis>
+            </BarChart>
+        </ScrollPane>
+    </VBox>
+</VBox>

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.SVGPath?>
+<HBox xmlns:fx="http://javafx.com/fxml/1" styleClass="connexion">
+    <VBox fx:id="presentation" styleClass="presentation" alignment="CENTER_LEFT" spacing="22" HBox.hgrow="ALWAYS">
+        <HBox alignment="CENTER_LEFT" spacing="12">
+            <StackPane styleClass="marque">
+                <SVGPath content="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z" styleClass="croix"/>
+            </StackPane>
+            <Label text="MedAgenda" styleClass="nom-application"/>
+        </HBox>
+        <Label text="L’agenda de votre cabinet." styleClass="accroche" wrapText="true" maxWidth="380"/>
+        <Label text="Patients, praticiens et rendez-vous" styleClass="sous-accroche" wrapText="true"/>
+    </VBox>
+    <StackPane styleClass="connexion-contenu" HBox.hgrow="ALWAYS">
+        <VBox fx:id="formulaire" styleClass="connexion-formulaire" spacing="10" fillWidth="true" maxWidth="360" maxHeight="-Infinity">
+            <Label text="Connexion" styleClass="titre"/>
+            <Label fx:id="etiquetteIdentifiant" text="Identifiant" styleClass="etiquette"/>
+            <TextField fx:id="identifiant" accessibleText="Identifiant"/>
+            <Label fx:id="etiquetteSecret" text="Mot de passe" styleClass="etiquette"/>
+            <PasswordField fx:id="secret" accessibleText="Mot de passe"/>
+            <HBox spacing="10">
+                <VBox spacing="6" HBox.hgrow="ALWAYS">
+                    <Label fx:id="etiquetteHote" text="Adresse du serveur" styleClass="etiquette"/>
+                    <TextField fx:id="hote" text="127.0.0.1" accessibleText="Adresse du serveur"/>
+                </VBox>
+                <VBox spacing="6" prefWidth="88">
+                    <Label fx:id="etiquettePort" text="Port" styleClass="etiquette"/>
+                    <TextField fx:id="port" text="5050" accessibleText="Port"/>
+                </VBox>
+            </HBox>
+            <Button fx:id="connecter" text="Se connecter" styleClass="primaire" defaultButton="true" maxWidth="Infinity"/>
+            <Label fx:id="message" styleClass="message-erreur" wrapText="true" maxWidth="Infinity"/>
+        </VBox>
+    </StackPane>
+</HBox>

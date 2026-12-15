@@ -1,0 +1,153 @@
+.root {
+    -surface: #f5f8fc;
+    -surface-blanche: #ffffff;
+    -surface-teintee: #eaf1f8;
+    -sur-surface: #172b42;
+    -sur-surface-secondaire: #475d73;
+    -contour: #8496a9;
+    -separateur: #dce5ee;
+    -primaire: #2059a6;
+    -sur-primaire: #ffffff;
+    -primaire-hover: #184988;
+    -primaire-presse: #12376a;
+    -primaire-conteneur: #dfecff;
+    -sur-primaire-conteneur: #163f77;
+    -turquoise-conteneur: #d8f2ed;
+    -sur-turquoise-conteneur: #13554d;
+    -erreur: #9d2639;
+    -erreur-conteneur: #fbe6ea;
+    -navigation: #142d49;
+    -navigation-survol: #21415f;
+    -navigation-selection: #2b5076;
+    -sur-navigation: #f0f6ff;
+    -sur-navigation-secondaire: #c0d2e7;
+    -fx-font-family: "System";
+    -fx-font-size: 14px;
+    -fx-base: -surface-blanche;
+    -fx-background-color: -surface;
+    -fx-accent: -primaire;
+    -fx-focus-color: -primaire;
+    -fx-faint-focus-color: transparent;
+    -fx-text-background-color: -sur-surface;
+}
+.label { -fx-text-fill: -sur-surface; }
+.titre { -fx-font-size: 32px; -fx-font-weight: bold; }
+.titre-formulaire { -fx-font-size: 24px; -fx-font-weight: bold; }
+.description, .etiquette, .pied .label { -fx-text-fill: -sur-surface-secondaire; }
+.etiquette { -fx-font-size: 13px; -fx-font-weight: bold; }
+.section { -fx-font-size: 17px; -fx-font-weight: bold; }
+.compteur { -fx-font-size: 13px; -fx-text-fill: -sur-surface-secondaire; }
+.nom-application { -fx-font-weight: bold; -fx-font-size: 21px; }
+.marque {
+    -fx-min-width: 38; -fx-min-height: 38; -fx-max-width: 38; -fx-max-height: 38;
+    -fx-background-radius: 10; -fx-background-color: -turquoise-conteneur;
+}
+.croix { -fx-fill: -sur-turquoise-conteneur; }
+.presentation { -fx-background-color: -navigation; -fx-padding: 48; -fx-pref-width: 505; }
+.presentation .label { -fx-text-fill: -sur-navigation; }
+.accroche { -fx-font-size: 48px; -fx-font-weight: bold; }
+.presentation .sous-accroche { -fx-font-size: 16px; -fx-text-fill: -sur-navigation-secondaire; }
+.connexion-contenu { -fx-pref-width: 480; -fx-padding: 28; }
+.connexion-formulaire { -fx-padding: 24 12; }
+.connexion-formulaire .titre { -fx-padding: 0 0 15 0; }
+.connexion-formulaire .primaire { -fx-padding: 10 16; }
+.tiroir { -fx-background-color: -navigation; -fx-padding: 24 16 18 16; }
+.tiroir-compact { -fx-padding: 24 10 18 10; }
+.tiroir .nom-application, .compte { -fx-text-fill: -sur-navigation; }
+.marque-ligne { -fx-padding: 0 4 0 4; }
+.identite { -fx-background-color: -navigation-survol; -fx-background-radius: 12; -fx-padding: 12; }
+.compte { -fx-font-weight: bold; }
+.role { -fx-text-fill: -sur-navigation-secondaire; -fx-font-size: 13px; }
+.entete { -fx-padding: 0 0 2 0; }
+.principal { -fx-padding: 24 30 12 30; }
+.etroit .principal { -fx-padding: 18 16 8 16; }
+.periode { -fx-background-color: -surface-teintee; -fx-background-radius: 16; -fx-padding: 12; }
+.periode-titre { -fx-font-size: 16px; -fx-font-weight: bold; -fx-padding: 0 8 0 4; }
+.jour-calendrier { -fx-padding: 7 3; -fx-alignment: center; -fx-background-color: -surface-blanche; -fx-background-radius: 8; }
+.jour-actuel { -fx-background-color: -primaire-conteneur; }
+.jour-calendrier .label { -fx-font-size: 12px; }
+.jour-calendrier .jour-nombre { -fx-font-size: 16px; -fx-font-weight: bold; }
+.jour-calendrier .total-jour { -fx-text-fill: -sur-surface-secondaire; }
+.pied { -fx-min-height: 26; }
+.message-erreur { -fx-text-fill: -erreur; }
+.pied .message-erreur { -fx-text-fill: -erreur; }
+.pied .message-succes { -fx-text-fill: -sur-turquoise-conteneur; }
+.detail { -fx-background-color: -surface-teintee; -fx-background-radius: 8; -fx-padding: 9 12; }
+.table-surface, .carte {
+    -fx-background-color: -surface-blanche;
+    -fx-background-radius: 14;
+    -fx-border-color: -separateur;
+    -fx-border-radius: 14;
+}
+.carte { -fx-padding: 14; }
+.indicateur { -fx-font-size: 24px; -fx-font-weight: bold; }
+.table-entete { -fx-padding: 11 14; }
+.table-view { -fx-background-color: transparent; -fx-background-insets: 0; -fx-padding: 0 0 4 0; }
+.table-view:focused { -fx-border-color: -primaire; -fx-border-width: 2; -fx-border-radius: 0 0 12 12; }
+.table-view .column-header-background, .table-view .column-header, .table-view .filler {
+    -fx-background-color: -surface-teintee;
+}
+.table-view .column-header { -fx-size: 37; }
+.table-view .column-header .label { -fx-alignment: center-left; -fx-padding: 0 9; -fx-font-size: 13px; }
+.table-row-cell { -fx-cell-size: 43; -fx-background-color: -surface-blanche; -fx-border-color: transparent transparent -separateur; }
+.table-row-cell:empty { -fx-border-color: transparent; }
+.table-row-cell:filled:hover { -fx-background-color: -surface; }
+.table-row-cell:filled:selected { -fx-background-color: -primaire-conteneur; }
+.table-row-cell:filled:selected .table-cell, .table-cell { -fx-text-fill: -sur-surface; }
+.table-cell { -fx-alignment: center-left; -fx-padding: 0 9; -fx-border-color: transparent; }
+.statut { -fx-padding: 4 8; -fx-background-radius: 7; -fx-font-size: 12px; -fx-font-weight: bold; }
+.statut-confirme, .statut-disponible, .statut-actif { -fx-background-color: -turquoise-conteneur; -fx-text-fill: -sur-turquoise-conteneur; }
+.statut-cloture, .statut-reserve { -fx-background-color: -primaire-conteneur; -fx-text-fill: -sur-primaire-conteneur; }
+.statut-annule, .statut-inactif, .statut-indisponible { -fx-background-color: -erreur-conteneur; -fx-text-fill: -erreur; }
+.button, .toggle-button, .combo-box-base, .text-input {
+    -fx-background-color: -surface-blanche;
+    -fx-background-insets: 0;
+    -fx-background-radius: 8;
+    -fx-border-color: -contour;
+    -fx-border-radius: 8;
+    -fx-border-width: 1;
+    -fx-text-fill: -sur-surface;
+    -fx-min-height: 38;
+}
+.button, .toggle-button { -fx-font-weight: bold; -fx-padding: 7 12; -fx-cursor: hand; }
+.button:hover, .toggle-button:hover, .combo-box-base:hover { -fx-background-color: -surface-teintee; }
+.button:pressed, .toggle-button:pressed { -fx-background-color: -primaire-conteneur; }
+.button:focused, .toggle-button:focused, .combo-box-base:focused, .text-input:focused {
+    -fx-border-color: -primaire;
+    -fx-border-width: 2;
+    -fx-border-insets: -1;
+}
+.button:disabled, .toggle-button:disabled, .combo-box-base:disabled { -fx-opacity: 0.56; }
+.button.primaire { -fx-background-color: -primaire; -fx-border-color: -primaire; -fx-text-fill: -sur-primaire; }
+.button.primaire:hover { -fx-background-color: -primaire-hover; }
+.button.primaire:pressed { -fx-background-color: -primaire-presse; }
+.button.primaire:focused { -fx-border-insets: -3; }
+.button.tonal { -fx-background-color: -primaire-conteneur; -fx-border-color: -primaire-conteneur; -fx-text-fill: -sur-primaire-conteneur; }
+.button.tonal:hover { -fx-border-color: -primaire; }
+.button.danger { -fx-text-fill: -erreur; }
+.button.danger:hover { -fx-background-color: -erreur-conteneur; }
+.button.icone { -fx-font-size: 20px; -fx-padding: 1 9; -fx-min-width: 38; }
+.segments { -fx-spacing: 1; }
+.segment-jour { -fx-background-radius: 8 0 0 8; -fx-border-radius: 8 0 0 8; }
+.segment-semaine { -fx-background-radius: 0 8 8 0; -fx-border-radius: 0 8 8 0; }
+.toggle-button:selected { -fx-background-color: -primaire-conteneur; -fx-text-fill: -sur-primaire-conteneur; }
+.destination, .button.deconnexion {
+    -fx-alignment: center-left; -fx-background-color: transparent; -fx-border-color: transparent;
+    -fx-text-fill: -sur-navigation; -fx-min-height: 43; -fx-graphic-text-gap: 10;
+}
+.tiroir-compact .destination, .tiroir-compact .deconnexion { -fx-alignment: center; }
+.destination:hover, .button.deconnexion:hover { -fx-background-color: -navigation-survol; }
+.destination:selected, .destination:selected:hover { -fx-background-color: -navigation-selection; -fx-text-fill: -sur-navigation; }
+.destination:focused, .button.deconnexion:focused { -fx-border-color: -sur-navigation; }
+.icone-navigation { -fx-fill: -sur-navigation; -fx-stroke: -sur-navigation; -fx-stroke-width: 0.5; }
+.text-input { -fx-padding: 5 9; -fx-prompt-text-fill: -sur-surface-secondaire; }
+.date-picker > .text-field { -fx-background-color: transparent; -fx-border-color: transparent; -fx-min-height: 34; -fx-padding: 4 5; }
+.date-picker > .arrow-button { -fx-background-color: transparent; }
+.combo-box .list-cell { -fx-text-fill: -sur-surface; }
+.combo-box .list-view .list-cell:selected { -fx-background-color: -primaire; -fx-text-fill: -sur-primaire; }
+.scroll-pane, .scroll-pane > .viewport { -fx-background-color: transparent; }
+.formulaire { -fx-padding: 19; -fx-background-color: -surface; }
+.champs-formulaire { -fx-padding: 3 3 7 3; }
+.chart { -fx-padding: 6 12; }
+.chart-plot-background { -fx-background-color: -surface-blanche; }
+.default-color0.chart-bar { -fx-bar-fill: -primaire; }
