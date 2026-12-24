@@ -5,6 +5,7 @@ import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
 import javafx.stage.Modality;
+import javafx.stage.Screen;
 import javafx.stage.Stage;
 
 import java.util.function.Supplier;
@@ -18,16 +19,17 @@ final class Formulaire {
         Label entete = vue.noeud("titre");
         Label message = vue.noeud("message");
         VBox contenu = vue.noeud("champs");
+        ScrollPane defilement = vue.noeud("defilement");
         Button valider = vue.noeud("valider");
         Button fermer = vue.noeud("fermer");
         ProgressIndicator attente = vue.noeud("attente");
         Stage dialogue = new Stage();
         dialogue.initOwner(espace.application.fenetre);
         dialogue.initModality(Modality.WINDOW_MODAL);
-        dialogue.setTitle(titre);
-        dialogue.setMinWidth(415);
+        dialogue.setTitle("MedAgenda");
+        dialogue.setMinWidth(340);
         dialogue.setMinHeight(230);
-        Scene scene = new Scene(vue.racine(), 500, Math.min(595, 150 + 69 * champs.length));
+        Scene scene = new Scene(vue.racine());
         scene.getStylesheets().add(Vue.THEME);
         dialogue.setScene(scene);
         entete.setText(titre);
@@ -41,6 +43,9 @@ final class Formulaire {
         attente.managedProperty().bind(attente.visibleProperty());
         message.visibleProperty().bind(message.textProperty().isNotEmpty());
         message.managedProperty().bind(message.visibleProperty());
+        message.visibleProperty().addListener((obs, avant, visible) -> {
+            if (visible) defilement.setVvalue(0);
+        });
         dialogue.setOnCloseRequest(e -> {
             if (occupe.get()) {
                 e.consume();
@@ -68,9 +73,14 @@ final class Formulaire {
                 }
             });
         });
+        vue.racine().applyCss();
+        var proprietaire = dialogue.getOwner();
+        var ecrans = Screen.getScreensForRectangle(proprietaire.getX(), proprietaire.getY(),
+                proprietaire.getWidth(), proprietaire.getHeight());
+        var ecran = ecrans.isEmpty() ? Screen.getPrimary() : ecrans.getFirst();
+        defilement.setPrefViewportHeight(Math.min(defilement.getContent().prefHeight(400),
+                ecran.getVisualBounds().getHeight() * 0.75));
         dialogue.show();
-        if (champs.length > 0) {
-            champs[0].getChildren().getLast().requestFocus();
-        }
+        ((Label) champs[0].getChildren().getFirst()).getLabelFor().requestFocus();
     }
 }

@@ -1,15 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
-<VBox xmlns:fx="http://javafx.com/fxml/1" spacing="14">
-    <FlowPane fx:id="filtres" hgap="10" vgap="10"/>
+<VBox xmlns:fx="http://javafx.com/fxml/1" spacing="8">
+    <FlowPane fx:id="filtres" hgap="8" vgap="6"/>
     <VBox styleClass="table-surface" VBox.vgrow="ALWAYS">
-        <HBox spacing="10" alignment="CENTER_LEFT" styleClass="table-entete">
-            <Label fx:id="section" styleClass="section"/>
-            <Region HBox.hgrow="ALWAYS"/>
-            <Label fx:id="compteur" styleClass="compteur"/>
+        <HBox alignment="CENTER_LEFT" styleClass="table-entete" spacing="8">
+            <VBox minWidth="-Infinity">
+                <Label fx:id="section" styleClass="section"/>
+                <Label fx:id="compteur" styleClass="compteur"/>
+            </VBox>
+            <FlowPane fx:id="actions" hgap="6" vgap="6" alignment="CENTER_RIGHT" HBox.hgrow="ALWAYS"/>
         </HBox>
-        <TableView fx:id="table" VBox.vgrow="ALWAYS" minHeight="130"/>
+        <TableView fx:id="table" VBox.vgrow="ALWAYS" minHeight="116"/>
     </VBox>
-    <FlowPane fx:id="actions" hgap="8" vgap="8"/>
 </VBox>

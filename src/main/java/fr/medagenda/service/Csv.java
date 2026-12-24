@@ -128,6 +128,7 @@ public enum Csv {
                     "Les références et heures ne correspondent pas au créneau n° " + creneauId + ".");
         }
         if (statut != ANNULE) {
+            AgendaService.verifierDisponibilitePatient(c, patient, creneau, null);
             AgendaService.occuper(c, creneau, references.horaires());
             creneau = new Creneau(creneauId, praticien, debut, fin, RESERVE);
         }

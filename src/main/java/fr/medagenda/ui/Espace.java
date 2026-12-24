@@ -5,6 +5,7 @@ import fr.medagenda.network.Action;
 import fr.medagenda.network.Client;
 import javafx.scene.Parent;
 import javafx.scene.control.*;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
@@ -14,6 +15,7 @@ import java.util.concurrent.Callable;
 import java.util.function.Consumer;
 
 final class Espace {
+    private static final int SEUIL_NAVIGATION = 880;
     private static final String AGENDA = "M2 3h20v19H2z M5 1h2v5H5z M17 1h2v5h-2z M4 8v12h16V8z M7 11h3v3H7z M14 11h3v3h-3z";
     private static final String CRENEAUX = "M3 3h18v18H3z M5 5v14h14V5z M7 7h4v4H7z M13 7h4v4h-4z M7 13h4v4H7z";
     private static final String PERSONNES = "M12 3a4 4 0 1 1 0 8 4 4 0 1 1 0-8z M4 20v-2c0-3 4-5 8-5s8 2 8 5v2z";
@@ -41,17 +43,30 @@ final class Espace {
         role.setText(client.role().toString());
         Button deconnecter = vue.noeud("deconnecter");
         deconnecter.setGraphic(Vue.icone(SORTIE));
+        deconnecter.setTooltip(new Tooltip("Déconnexion"));
         deconnecter.setOnAction(e -> application.connexion(""));
         deconnecter.disableProperty().bind(application.occupe);
         contenu.disableProperty().bind(application.occupe);
         VBox navigation = vue.noeud("navigation");
         navigation.disableProperty().bind(application.occupe);
+        HBox marqueLigne = vue.noeud("marqueLigne");
+        String identite = compte.getText() + " · " + role.getText();
+        marqueLigne.setAccessibleText(identite);
+        Tooltip.install(marqueLigne, new Tooltip(identite));
         ProgressIndicator attente = vue.noeud("attente");
+        attente.setAccessibleText("Chargement en cours");
+        Label chargement = vue.noeud("chargement");
+        chargement.visibleProperty().bind(application.occupe.and(feedback.textProperty().isEmpty()));
+        chargement.managedProperty().bind(chargement.visibleProperty());
+        var pied = vue.noeud("pied");
+        pied.visibleProperty().bind(application.occupe.or(feedback.textProperty().isNotEmpty()));
+        pied.managedProperty().bind(pied.visibleProperty());
         attente.visibleProperty().bind(application.occupe);
         attente.managedProperty().bind(attente.visibleProperty());
+        description.visibleProperty().bind(description.textProperty().isNotEmpty());
+        description.managedProperty().bind(description.visibleProperty());
         if (client.role() != Role.ADMINISTRATEUR) {
-            destination("Agenda", client.role() == Role.PRATICIEN ? "Vos consultations et les coordonnées des patients."
-                    : "Organisez les consultations du cabinet.", AGENDA, () -> new AgendaControleur(this).racine());
+            destination("Agenda", "", AGENDA, () -> new AgendaControleur(this).racine());
         }
         if (client.role() == Role.SECRETAIRE) {
             destination("Patients", "Recherchez et mettez à jour les fiches administratives.", PERSONNES,
@@ -81,11 +96,11 @@ final class Espace {
                     () -> FichiersControleur.afficher(this));
         }
         vue.racine().layoutBoundsProperty().addListener((obs, avant, apres) -> {
-            if ((avant.getWidth() < 1000) != (apres.getWidth() < 1000)) {
-                adapter(apres.getWidth() < 1000);
+            if ((avant.getWidth() < SEUIL_NAVIGATION) != (apres.getWidth() < SEUIL_NAVIGATION)) {
+                adapter(apres.getWidth() < SEUIL_NAVIGATION);
             }
         });
-        adapter(application.fenetre.getScene().getWidth() < 1000);
+        adapter(application.fenetre.getScene().getWidth() < SEUIL_NAVIGATION);
         ((ToggleButton) destinations.getToggles().getFirst()).fire();
     }
 
@@ -114,7 +129,6 @@ final class Espace {
 
     private void adapter(boolean compact) {
         VBox tiroir = vue.noeud("tiroir");
-        tiroir.setPrefWidth(compact ? 68 : 224);
         for (var racine : List.of(vue.<Parent>noeud("marque"), vue.<Parent>noeud("identite"))) {
             racine.setVisible(!compact);
             racine.setManaged(!compact);
@@ -125,7 +139,6 @@ final class Espace {
         }
         Button deconnexion = vue.noeud("deconnecter");
         deconnexion.setText(compact ? "" : "Déconnexion");
-        deconnexion.setTooltip(new Tooltip("Déconnexion"));
         tiroir.getStyleClass().remove("tiroir-compact");
         vue.racine().getStyleClass().remove("etroit");
         if (compact) {
@@ -179,11 +192,11 @@ final class Espace {
     boolean confirmer(String titre, String texte, String action) {
         var valider = new ButtonType(action, ButtonBar.ButtonData.OK_DONE);
         var fermer = new ButtonType("Retour", ButtonBar.ButtonData.CANCEL_CLOSE);
-        Alert alerte = new Alert(Alert.AlertType.CONFIRMATION, texte, fermer, valider);
+        Alert alerte = new Alert(Alert.AlertType.CONFIRMATION, "", fermer, valider);
         alerte.initOwner(application.fenetre);
-        alerte.setTitle(titre);
+        alerte.setTitle("MedAgenda");
         alerte.setHeaderText(titre);
-        alerte.getDialogPane().getStylesheets().add(Vue.THEME);
+        Vue.texteAlerte(alerte, texte);
         var bouton = (Button) alerte.getDialogPane().lookupButton(valider);
         bouton.getStyleClass().add("danger");
         bouton.setDefaultButton(false);

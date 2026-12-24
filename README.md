@@ -119,6 +119,12 @@ Sous PowerShell, utilisez `$env:MEDAGENDA_SERVER_HOST = '192.168.1.20'`. Si néc
 mvn test
 ```
 
+Le test JavaFX utilise un vrai serveur TCP et une base H2 temporaire. Sous Linux, lancez-le depuis une session graphique, avec un port local libre.
+
+```sh
+MEDAGENDA_UI_TEST=1 MEDAGENDA_SERVER_PORT=15084 mvn test
+```
+
 [Tests JUnit](src/test/java/fr/medagenda/MedAgendaTest.java) · [Schéma H2](src/main/resources/schema.sql) · [Vues FXML et CSS](src/main/resources/fr/medagenda/ui/)
 
 | Sujet | Classes et méthodes |

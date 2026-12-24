@@ -32,11 +32,11 @@ public final class MedAgenda extends Application {
     public void start(Stage stage) {
         Locale.setDefault(Locale.FRANCE);
         fenetre = stage;
-        scene = new Scene(new javafx.scene.layout.StackPane(), 1160, 760);
+        scene = new Scene(new javafx.scene.layout.StackPane(), 1080, 680);
         scene.getStylesheets().add(Vue.THEME);
         stage.setTitle("MedAgenda");
-        stage.setMinWidth(750);
-        stage.setMinHeight(670);
+        stage.setMinWidth(720);
+        stage.setMinHeight(510);
         stage.setScene(scene);
         connexion("");
         stage.show();
@@ -56,9 +56,9 @@ public final class MedAgenda extends Application {
         Button connecter = vue.noeud("connecter");
         Parent formulaire = vue.noeud("formulaire");
         formulaire.disableProperty().bind(occupe);
-        var presentation = vue.noeud("presentation");
-        presentation.visibleProperty().bind(scene.widthProperty().greaterThanOrEqualTo(850));
-        presentation.managedProperty().bind(presentation.visibleProperty());
+        message.visibleProperty().bind(message.textProperty().isNotEmpty());
+        message.managedProperty().bind(message.visibleProperty());
+
         message.setText(information);
         connecter.setOnAction(e -> {
             String login = identifiant.getText().strip();
@@ -80,14 +80,16 @@ public final class MedAgenda extends Application {
                 message.setText("Configuration réseau invalide. Vérifiez les paramètres de lancement du client.");
                 return;
             }
-            message.getStyleClass().remove("message-erreur");
+            message.getStyleClass().removeAll("message-erreur", "avis");
+            message.getStyleClass().add("description");
             message.setText("Connexion en cours…");
             executer(() -> new Client(serveur, numeroPort, login, motDePasse), nouveau -> {
                 client = nouveau;
                 secret.clear();
                 scene.setRoot(new Espace(this, nouveau).racine());
             }, erreur -> {
-                message.getStyleClass().add("message-erreur");
+                message.getStyleClass().remove("description");
+                message.getStyleClass().addAll("message-erreur", "avis");
                 message.setText(erreur instanceof IOException
                         ? "Serveur inaccessible. Vérifiez que le serveur est démarré et que le client est configuré."
                         : erreur.getMessage());

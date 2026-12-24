@@ -4,9 +4,11 @@ import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
+import javafx.beans.binding.Bindings;
 import javafx.scene.Parent;
 import javafx.scene.control.*;
 import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.scene.shape.SVGPath;
 import javafx.util.StringConverter;
@@ -49,6 +51,15 @@ record Vue(Parent racine, Map<String, Object> elements) {
         return b;
     }
 
+    static void texteAlerte(Alert alerte, String texte) {
+        var contenu = new Label(texte);
+        contenu.setWrapText(true);
+        contenu.setPrefWidth(350);
+        contenu.setMinHeight(Region.USE_PREF_SIZE);
+        alerte.getDialogPane().setContent(contenu);
+        alerte.getDialogPane().getStylesheets().add(THEME);
+    }
+
     static SVGPath icone(String chemin) {
         var icone = new SVGPath();
         icone.setContent(chemin);
@@ -64,7 +75,7 @@ record Vue(Parent racine, Map<String, Object> elements) {
         etiquette.setLabelFor(controle);
         controle.setAccessibleText(libelle);
         controle.setMaxWidth(Double.MAX_VALUE);
-        return new VBox(4, etiquette, controle);
+        return new VBox(3, etiquette, controle);
     }
 
     static DatePicker calendrier(LocalDate date) {
@@ -80,7 +91,7 @@ record Vue(Parent racine, Map<String, Object> elements) {
             @Override public LocalDate fromString(String texte) { return LocalDate.parse(texte, DATE); }
         });
         controle.setValue(date);
-        controle.setPrefWidth(135);
+        controle.setPrefWidth(126);
     }
 
     static ComboBox<Choix> choix(List<Choix> valeurs, String selection) {
@@ -109,8 +120,11 @@ record Vue(Parent racine, Map<String, Object> elements) {
 
     static void configurerTable(TableView<List<String>> table, String nom, String vide) {
         table.setAccessibleText(nom);
-        table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
-        table.setPlaceholder(new Label(vide));
+        table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS);
+        var message = new Label();
+        message.setWrapText(true);
+        message.textProperty().bind(Bindings.when(table.disabledProperty()).then("Chargement en cours…").otherwise(vide));
+        table.setPlaceholder(message);
         table.getSelectionModel().setSelectionMode(SelectionMode.SINGLE);
         VBox.setVgrow(table, Priority.ALWAYS);
     }
@@ -119,7 +133,10 @@ record Vue(Parent racine, Map<String, Object> elements) {
                         Function<List<String>, String> valeur) {
         TableColumn<List<String>, String> colonne = new TableColumn<>(titre);
         colonne.setPrefWidth(largeur);
-        colonne.setMinWidth(Math.min(largeur, 72));
+        colonne.setMinWidth(Math.min(largeur, 95));
+        if (largeur <= 60) {
+            colonne.setMaxWidth(largeur + 8);
+        }
         colonne.setCellValueFactory(c -> new ReadOnlyStringWrapper(valeur.apply(c.getValue())));
         colonne.setCellFactory(c -> new TableCell<>() {
             @Override protected void updateItem(String item, boolean vide) {
@@ -134,7 +151,9 @@ record Vue(Parent racine, Map<String, Object> elements) {
     }
 
     static <E extends Enum<E>> void etat(TableView<List<String>> table, String titre, int index, Class<E> type) {
-        var colonne = colonne(table, titre, 119, l -> l.get(index));
+        var colonne = colonne(table, titre, 115, l -> l.get(index));
+        colonne.setMinWidth(104);
+        colonne.setMaxWidth(130);
         colonne.setCellFactory(c -> new TableCell<>() {
             @Override protected void updateItem(String item, boolean vide) {
                 super.updateItem(item, vide);

@@ -112,7 +112,8 @@ class MedAgendaTest {
             assertFalse(seconds.isEmpty());
             assertTrue(premiers.stream().allMatch(l -> l.get(4).equals("Dr Lina Benali")));
             assertTrue(seconds.stream().allMatch(l -> l.get(4).equals("Dr Yassine Amrani")));
-            assertFalse(premiers.getFirst().get(7).isBlank());
+            assertTrue(premiers.stream().allMatch(l -> l.get(7).isEmpty() && l.get(8).isEmpty()));
+            assertFalse(agenda(secretaire, "", "", "", "", "TOUS").getFirst().get(7).isBlank());
             var annules = agenda(autrePraticien, "", "", "", "", "ANNULE");
             assertFalse(annules.isEmpty());
             assertTrue(annules.stream().allMatch(l -> l.get(7).isEmpty() && l.get(8).isEmpty()));
@@ -208,6 +209,70 @@ class MedAgendaTest {
             admin.appeler(CRENEAU_ETAT, s.getFirst(), "INDISPONIBLE");
             refus(secretaire, RESERVER, id, s.getFirst(), "Blocage");
         }
+    }
+
+    @Test
+    void lePatientNePeutPasAvoirDeuxRendezVousQuiSeChevauchent() throws Exception {
+        try (var admin = admin(); var secretaire = secretaire()) {
+            var premier = creneau(admin, "1", "16:00", "16:30");
+            var concurrent = creneau(admin, "2", "16:15", "16:45");
+            var suivant = creneau(admin, "1", "16:30", "17:00");
+            secretaire.appeler(RESERVER, "1", premier, "Premier créneau");
+            var conflit = assertThrows(IllegalArgumentException.class,
+                    () -> secretaire.appeler(RESERVER, "1", concurrent, "Créneau simultané"));
+            assertTrue(conflit.getMessage().contains("Ce patient"));
+            assertEquals(0, occupations(concurrent));
+            secretaire.appeler(RESERVER, "1", suivant, "Créneau adjacent");
+            String rdv = agenda(secretaire, "2027-02-08", "2027-02-08", "", "1", "CONFIRME").stream()
+                    .filter(l -> l.get(5).equals("Créneau adjacent")).findFirst().orElseThrow().getFirst();
+            refus(secretaire, DEPLACER, rdv, concurrent);
+            assertEquals(1, occupations(suivant));
+            String csv = "id,patientId,creneauId,praticienId,debut,fin,motifAdministratif,statut\n"
+                    + "10001,1," + concurrent + ",2,2027-02-08T16:15,2027-02-08T16:45,Import simultané,CONFIRME\n";
+            refus(secretaire, CSV_IMPORTER, "AGENDA", csv);
+            assertEquals(0, occupations(concurrent));
+        }
+    }
+
+    @Test
+    void filtresAgendaEtGestionAdministrative() throws Exception {
+        try (var admin = admin(); var sec = secretaire()) {
+            admin.appeler(PRATICIEN_ENREGISTRER, "", "Praticien fictif", "Généraliste");
+            String id = admin.appeler(PRATICIENS).stream().filter(l -> l.get(1).equals("Praticien fictif"))
+                    .findFirst().orElseThrow().getFirst();
+            admin.appeler(PRATICIEN_ENREGISTRER, id, "Praticien déplacé", "Pédiatrie");
+            assertTrue(admin.appeler(PRATICIENS).contains(List.of(id, "Praticien déplacé", "Pédiatrie")));
+            admin.appeler(COMPTE_ENREGISTRER, "", "audit.praticien", "PraticienAudit27!", "PRATICIEN", id, "true");
+            try (var nouveau = connecter("audit.praticien", "PraticienAudit27!")) {
+                assertEquals(fr.medagenda.model.Role.PRATICIEN, nouveau.role());
+                assertTrue(agenda(nouveau, "", "", "1", "", "TOUS").isEmpty());
+            }
+            admin.appeler(HORAIRE_ENREGISTRER, "", id, "MONDAY", "08:00", "12:00");
+            var horaire = admin.appeler(HORAIRES).stream().filter(l -> l.get(1).equals(id)).findFirst().orElseThrow();
+            admin.appeler(HORAIRE_ENREGISTRER, horaire.getFirst(), id, "MONDAY", "08:00", "13:00");
+            refus(admin, HORAIRE_ENREGISTRER, "", id, "MONDAY", "12:00", "14:00");
+            String creneau = creneau(admin, id, "10:00", "10:30");
+            refus(admin, HORAIRE_SUPPRIMER, horaire.getFirst());
+            sec.appeler(RESERVER, "1", creneau, "Test des filtres");
+            var ligne = agenda(sec, "2027-02-08", "2027-02-08", id, "Nora", "CONFIRME");
+            assertEquals(1, ligne.size());
+            assertTrue(agenda(sec, "2027-02-09", "2027-02-09", id, "", "TOUS").isEmpty());
+            assertTrue(agenda(sec, "2027-02-08", "2027-02-08", "2", "Nora", "CONFIRME").isEmpty());
+            assertTrue(agenda(sec, "2027-02-08", "2027-02-08", id, "Adam", "CONFIRME").isEmpty());
+            assertTrue(agenda(sec, "2027-02-08", "2027-02-08", id, "Nora", "ANNULE").isEmpty());
+            sec.appeler(ANNULER, ligne.getFirst().getFirst());
+            admin.appeler(CRENEAU_ETAT, creneau, "INDISPONIBLE");
+            admin.appeler(HORAIRE_SUPPRIMER, horaire.getFirst());
+            assertTrue(admin.appeler(HORAIRES).stream().noneMatch(l -> l.getFirst().equals(horaire.getFirst())));
+            refus(admin, CRENEAU_ETAT, creneau, "DISPONIBLE");
+        }
+    }
+
+    private static String creneau(Client admin, String praticien, String debut, String fin) throws IOException {
+        String date = "2027-02-08";
+        admin.appeler(CRENEAU_CREER, praticien, date, debut, fin, "DISPONIBLE");
+        return admin.appeler(CRENEAUX, date, date, praticien).stream()
+                .filter(ligne -> ligne.get(3).equals(date + "T" + debut)).findFirst().orElseThrow().getFirst();
     }
 
     @Test

@@ -20,7 +20,7 @@ import static fr.medagenda.service.Validation.*;
 final class AgendaService {
     record Ligne(RendezVous rendezVous, Creneau creneau, Patient patient, Praticien praticien) {
         List<String> cellules(Role role) {
-            boolean coordonnees = role == Role.SECRETAIRE || rendezVous.statut() != ANNULE;
+            boolean coordonnees = role == Role.SECRETAIRE;
             return List.of(rendezVous.id().toString(), creneau.debut().toString(), creneau.fin().toString(),
                     patient.nom(), praticien.nom(), rendezVous.motifAdministratif(), rendezVous.statut().name(),
                     coordonnees ? patient.telephone() : "", coordonnees ? patient.email() : "");
@@ -79,16 +79,26 @@ final class AgendaService {
 
     static void reserver(Connection c, int patient, int creneau, String motif) throws SQLException {
         trouver(CabinetDao.patients(c), patient, "Patient");
-        occuper(c, trouver(CabinetDao.creneaux(c), creneau, "Créneau"), CabinetDao.horaires(c));
+        Creneau cible = trouver(CabinetDao.creneaux(c), creneau, "Créneau");
+        verifierDisponibilitePatient(c, patient, cible, null);
+        occuper(c, cible, CabinetDao.horaires(c));
         CabinetDao.inserer(c, new RendezVous(null, patient, creneau, texte(motif, "Motif administratif", 160), CONFIRME));
     }
 
     static void deplacer(Connection c, int id, int cible) throws SQLException {
         RendezVous rendezVous = confirme(c, id, null);
         exiger(rendezVous.creneauId() != cible, "Choisissez un autre créneau.");
-        occuper(c, trouver(CabinetDao.creneaux(c), cible, "Créneau"), CabinetDao.horaires(c));
+        Creneau prochain = trouver(CabinetDao.creneaux(c), cible, "Créneau");
+        verifierDisponibilitePatient(c, rendezVous.patientId(), prochain, id);
+        occuper(c, prochain, CabinetDao.horaires(c));
         CabinetDao.mettreAJour(c, new RendezVous(id, rendezVous.patientId(), cible, rendezVous.motifAdministratif(), CONFIRME));
         liberer(c, rendezVous.creneauId());
+    }
+
+    static void verifierDisponibilitePatient(Connection c, int patient, Creneau cible, Integer rendezVous)
+            throws SQLException {
+        exiger(!CabinetDao.patientOccupe(c, patient, cible, rendezVous),
+                "Ce patient a déjà un rendez-vous sur cette plage.");
     }
 
     static void terminer(Connection c, int id, Integer praticien, StatutRendezVous statut) throws SQLException {

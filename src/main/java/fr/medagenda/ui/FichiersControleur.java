@@ -5,7 +5,9 @@ import fr.medagenda.network.Action;
 import fr.medagenda.service.Csv;
 import javafx.scene.Parent;
 import javafx.scene.control.Label;
-import javafx.scene.layout.FlowPane;
+import javafx.geometry.Pos;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
 
@@ -38,8 +40,10 @@ final class FichiersControleur {
             importer.setAccessibleText("Importer " + csv.fichier());
             var exporter = bouton("Exporter", "tonal", () -> traiter(espace, csv, false));
             exporter.setAccessibleText("Exporter " + csv.fichier());
-            var actions = new FlowPane(8, 8, importer, exporter);
-            var carte = new VBox(8, titre, fichier, actions);
+            var libelles = new VBox(2, titre, fichier);
+            HBox.setHgrow(libelles, Priority.ALWAYS);
+            var carte = new HBox(8, libelles, importer, exporter);
+            carte.setAlignment(Pos.CENTER_LEFT);
             carte.getStyleClass().add("carte");
             lignes.getChildren().add(carte);
         }

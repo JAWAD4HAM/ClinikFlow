@@ -2,26 +2,34 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.shape.SVGPath?>
-<HBox xmlns:fx="http://javafx.com/fxml/1" styleClass="connexion">
-    <VBox fx:id="presentation" styleClass="presentation" alignment="CENTER_LEFT" spacing="22" HBox.hgrow="ALWAYS">
-        <HBox alignment="CENTER_LEFT" spacing="12">
-            <StackPane styleClass="marque">
-                <SVGPath content="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z" styleClass="croix"/>
-            </StackPane>
-            <Label text="MedAgenda" styleClass="nom-application"/>
-        </HBox>
-        <Label text="L’agenda de votre cabinet." styleClass="accroche" wrapText="true" maxWidth="380"/>
-        <Label text="Patients, praticiens et rendez-vous" styleClass="sous-accroche" wrapText="true"/>
-    </VBox>
-    <StackPane styleClass="connexion-contenu" HBox.hgrow="ALWAYS">
-        <VBox fx:id="formulaire" styleClass="connexion-formulaire" spacing="10" fillWidth="true" maxWidth="360" maxHeight="-Infinity">
+<GridPane xmlns:fx="http://javafx.com/fxml/1" styleClass="connexion">
+    <columnConstraints>
+        <ColumnConstraints percentWidth="52"/>
+        <ColumnConstraints percentWidth="48"/>
+    </columnConstraints>
+    <rowConstraints>
+        <RowConstraints percentHeight="100"/>
+    </rowConstraints>
+    <Region fx:id="photoConnexion" styleClass="connexion-photo"/>
+    <StackPane fx:id="panneauConnexion" GridPane.columnIndex="1">
+        <VBox fx:id="formulaire" styleClass="connexion-formulaire" spacing="16" maxWidth="560" maxHeight="-Infinity">
+            <HBox alignment="CENTER_LEFT" spacing="10">
+                <StackPane styleClass="marque">
+                    <SVGPath content="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z" styleClass="croix"/>
+                </StackPane>
+                <Label text="MedAgenda" styleClass="nom-application"/>
+            </HBox>
             <Label text="Connexion" styleClass="titre"/>
-            <Label fx:id="etiquetteIdentifiant" text="Identifiant" styleClass="etiquette"/>
-            <TextField fx:id="identifiant" accessibleText="Identifiant"/>
-            <Label fx:id="etiquetteSecret" text="Mot de passe" styleClass="etiquette"/>
-            <PasswordField fx:id="secret" accessibleText="Mot de passe"/>
+            <VBox spacing="4">
+                <Label fx:id="etiquetteIdentifiant" text="Identifiant" styleClass="etiquette"/>
+                <TextField fx:id="identifiant" accessibleText="Identifiant"/>
+            </VBox>
+            <VBox spacing="4">
+                <Label fx:id="etiquetteSecret" text="Mot de passe" styleClass="etiquette"/>
+                <PasswordField fx:id="secret" accessibleText="Mot de passe"/>
+            </VBox>
             <Button fx:id="connecter" text="Se connecter" styleClass="primaire" defaultButton="true" maxWidth="Infinity"/>
-            <Label fx:id="message" styleClass="message-erreur" wrapText="true" maxWidth="Infinity"/>
+            <Label fx:id="message" styleClass="message-erreur, avis" wrapText="true" maxWidth="Infinity"/>
         </VBox>
     </StackPane>
-</HBox>
+</GridPane>

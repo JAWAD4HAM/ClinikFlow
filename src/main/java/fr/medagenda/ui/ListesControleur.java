@@ -11,6 +11,8 @@ import javafx.scene.chart.XYChart;
 import javafx.scene.control.*;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.VBox;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
 
 import java.time.DayOfWeek;
 import java.time.LocalDate;
@@ -194,6 +196,7 @@ final class ListesControleur {
         DatePicker du = calendrier(LocalDate.now());
         DatePicker au = calendrier(LocalDate.now().plusDays(13));
         ComboBox<Choix> praticien = choix(List.of(new Choix("", "Tous les praticiens")), "");
+        praticien.setPrefWidth(170);
         Runnable actualiser = () -> liste.charger(Action.CRENEAUX, du.getValue().toString(), au.getValue().toString(),
                 valeur(praticien));
         liste.filtres.getChildren().addAll(champ("Du", du), champ("Au", au), champ("Praticien", praticien),
@@ -241,7 +244,15 @@ final class ListesControleur {
     Parent statistiques() {
         Vue vue = Vue.ouvrir("statistiques");
         FlowPane filtres = vue.noeud("filtres");
-        FlowPane indicateurs = vue.noeud("indicateurs");
+        HBox indicateurs = vue.noeud("indicateurs");
+        ScrollPane defilement = vue.noeud("defilementGraphique");
+        Label aucun = vue.noeud("graphiqueVide");
+        aucun.visibleProperty().bind(defilement.visibleProperty().not());
+        aucun.managedProperty().bind(aucun.visibleProperty());
+        aucun.textProperty().bind(Bindings.when(espace.application.occupe)
+                .then("Chargement en cours…").otherwise("Aucun rendez-vous sur cette période."));
+        defilement.managedProperty().bind(defilement.visibleProperty());
+        defilement.setVisible(false);
         BarChart<Number, String> graphique = vue.noeud("graphique");
         DatePicker du = calendrier(LocalDate.now().withDayOfMonth(1));
         DatePicker au = calendrier(LocalDate.now().plusDays(6));
@@ -252,8 +263,8 @@ final class ListesControleur {
             valeurs[i].getStyleClass().add("indicateur");
             var titre = new Label(noms[i]);
             titre.getStyleClass().add("description");
-            var carte = new VBox(5, titre, valeurs[i]);
-            carte.setMinWidth(105);
+            var carte = new VBox(2, titre, valeurs[i]);
+            HBox.setHgrow(carte, Priority.ALWAYS);
             carte.getStyleClass().add("carte");
             indicateurs.getChildren().add(carte);
         }
@@ -283,8 +294,9 @@ final class ListesControleur {
             }
             graphique.setAccessibleText("Nombre de rendez-vous par praticien. " + repartition.getData().stream()
                     .map(d -> d.getYValue() + " : " + d.getXValue()).collect(java.util.stream.Collectors.joining(", ")));
-            graphique.setMinHeight(Math.max(210, repartitions.size() * 37 + 70));
+            graphique.setMinHeight(Math.max(150, repartitions.size() * 30 + 70));
             graphique.getData().setAll(List.of(repartition));
+            defilement.setVisible(!repartitions.isEmpty());
         }, du.getValue().toString(), au.getValue().toString());
         ((NumberAxis) graphique.getXAxis()).setTickLabelFormatter(new javafx.util.StringConverter<>() {
             @Override public String toString(Number n) { return n.doubleValue() == n.longValue() ? n.toString().replace(".0", "") : ""; }

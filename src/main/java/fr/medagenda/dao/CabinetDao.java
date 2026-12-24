@@ -36,6 +36,16 @@ public final class CabinetDao {
                         r.getObject(4, LocalDateTime.class), EtatCreneau.valueOf(r.getString(5)))), Creneau::id);
     }
 
+    public static boolean patientOccupe(Connection c, int patient, Creneau cible, Integer rendezVous)
+            throws SQLException {
+        return !requete(c, """
+                SELECT r.id FROM RendezVous r JOIN Creneau s ON s.id = r.creneau_id
+                WHERE r.patient_id = ? AND r.statut <> 'ANNULE' AND r.id <> ?
+                    AND s.debut < ? AND s.fin > ?
+                LIMIT 1
+                """, r -> r.getInt(1), patient, rendezVous == null ? 0 : rendezVous, cible.fin(), cible.debut()).isEmpty();
+    }
+
     public static List<RendezVous> agenda(Connection c) throws SQLException {
         return requete(c, "SELECT id, patient_id, creneau_id, motif, statut FROM RendezVous ORDER BY id",
                 r -> new RendezVous(r.getInt(1), r.getInt(2), r.getInt(3), r.getString(4),

@@ -56,15 +56,18 @@ final class AgendaControleur {
         date.valueProperty().addListener((obs, ancienne, nouvelle) -> actualiser());
         configurerTable(table, "Rendez-vous", "Aucun rendez-vous pour cette période et ces filtres.");
         var horaire = colonne(table, "Date et heure", 178, l -> debut(l).format(JOUR_COURT) + " · " + plage(l, 1, 2));
-        horaire.setMinWidth(172);
+        horaire.setMinWidth(143);
+        horaire.setMaxWidth(166);
         horaire.setSortable(false);
-        colonne(table, "Patient", 150, l -> l.get(3));
-        colonne(table, "Praticien", 151, l -> l.get(4));
-        colonne(table, "Motif administratif", 185, l -> l.get(5));
+        colonne(table, "Patient", 166, l -> l.get(3));
+        colonne(table, "Praticien", 167, l -> l.get(4));
+        colonne(table, "Motif", 173, l -> l.get(5));
         etat(table, "Statut", 6, StatutRendezVous.class);
         FlowPane filtres = vue.noeud("filtres");
         patient.setPromptText("Nom ou identifiant");
-        patient.setPrefColumnCount(12);
+        patient.setPrefColumnCount(11);
+        praticien.setPrefWidth(170);
+        statut.setPrefWidth(154);
         patient.setOnAction(e -> actualiser());
         filtres.getChildren().add(champ("Patient", patient));
         if (secretaire) {
@@ -77,15 +80,14 @@ final class AgendaControleur {
         detail.setText("");
         detail.visibleProperty().bind(detail.textProperty().isNotEmpty());
         table.getSelectionModel().selectedItemProperty().addListener((obs, ancien, rdv) ->
-                detail.setText(rdv == null || rdv.get(7).isEmpty() ? "" : rdv.get(3) + "  ·  " + rdv.get(7) + "  ·  " + rdv.get(8)));
+                detail.setText(!secretaire || rdv == null || rdv.get(7).isEmpty() ? "" : rdv.get(3) + "  ·  " + rdv.get(7) + "  ·  " + rdv.get(8)));
         FlowPane actions = vue.noeud("actions");
         var nonConfirme = Bindings.createBooleanBinding(() -> {
             var selection = table.getSelectionModel().getSelectedItem();
             return selection == null || !selection.get(6).equals(StatutRendezVous.CONFIRME.name());
         }, table.getSelectionModel().selectedItemProperty());
         if (secretaire) {
-            StackPane principale = vue.noeud("actionPrincipale");
-            principale.getChildren().add(bouton("+  Nouveau rendez-vous", "primaire",
+            actions.getChildren().add(bouton("+  Nouveau rendez-vous", "primaire",
                     () -> ouvrirReservation(espace, null, null, date.getValue(), this::actualiser)));
             var deplacer = bouton("Déplacer", "", () -> ouvrirReservation(espace, selection(), null, date.getValue(), this::actualiser));
             var annuler = bouton("Annuler le rendez-vous", "danger", () -> changerStatut(Action.ANNULER,
@@ -144,13 +146,14 @@ final class AgendaControleur {
                 for (LocalDate d = du; !d.isAfter(au); d = d.plusDays(1)) {
                     LocalDate jour = d;
                     long nombre = lignes.stream().filter(l -> debut(l).toLocalDate().equals(jour)).count();
-                    var nom = new Label(d.format(DateTimeFormatter.ofPattern("EEE", Locale.FRANCE)));
-                    var numero = new Label(Integer.toString(d.getDayOfMonth()));
+                    var numero = new Label(d.format(DateTimeFormatter.ofPattern("EEE d", Locale.FRANCE)));
                     numero.getStyleClass().add("jour-nombre");
                     var total = new Label(Long.toString(nombre));
                     total.getStyleClass().add("total-jour");
                     total.setAccessibleText(nombre + " rendez-vous le " + d.format(JOUR));
-                    var cellule = new VBox(2, nom, numero, total);
+                    var cellule = new VBox(0, numero, total);
+                    cellule.setMinWidth(0);
+                    cellule.setPrefWidth(0);
                     cellule.setMaxWidth(Double.MAX_VALUE);
                     cellule.getStyleClass().add("jour-calendrier");
                     if (d.equals(LocalDate.now())) {
@@ -181,6 +184,7 @@ final class AgendaControleur {
             creneau.setPromptText("Sélectionner un créneau");
             Label aide = new Label();
             aide.getStyleClass().add("description");
+            aide.setWrapText(true);
             var champCreneau = champ("Créneau disponible", creneau);
             champCreneau.getChildren().add(aide);
             Runnable filtrer = () -> {
@@ -217,11 +221,11 @@ final class AgendaControleur {
     private record DonneesReservation(List<List<String>> creneaux, List<List<String>> patients) {}
 
     private static void information(Espace espace, String texte) {
-        var alerte = new Alert(Alert.AlertType.INFORMATION, texte, new ButtonType("Fermer", ButtonBar.ButtonData.CANCEL_CLOSE));
+        var alerte = new Alert(Alert.AlertType.INFORMATION, "", new ButtonType("Fermer", ButtonBar.ButtonData.CANCEL_CLOSE));
         alerte.initOwner(espace.application.fenetre);
-        alerte.setTitle("Rendez-vous");
-        alerte.setHeaderText(null);
-        alerte.getDialogPane().getStylesheets().add(THEME);
+        alerte.setTitle("MedAgenda");
+        alerte.setHeaderText("Rendez-vous");
+        texteAlerte(alerte, texte);
         alerte.show();
     }
 
