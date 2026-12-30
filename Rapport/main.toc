@@ -1,0 +1,46 @@
+\babel@toc {french}{}\relax 
+\contentsline {chapter}{Remerciements}{i}{section*.2}%
+\contentsline {chapter}{\numberline {I}Introduction générale}{1}{chapter.1}%
+\contentsline {section}{\numberline {1.1}Contexte et problématique}{1}{section.1.1}%
+\contentsline {section}{\numberline {1.2}Objectifs et périmètre}{1}{section.1.2}%
+\contentsline {section}{\numberline {1.3}Exemple de décision à prendre}{1}{section.1.3}%
+\contentsline {section}{\numberline {1.4}Organisation du rapport}{1}{section.1.4}%
+\contentsline {chapter}{\numberline {II}Cahier des charges}{2}{chapter.2}%
+\contentsline {section}{\numberline {2.1}Acteurs et responsabilités}{2}{section.2.1}%
+\contentsline {section}{\numberline {2.2}Cas d'utilisation}{2}{section.2.2}%
+\contentsline {section}{\numberline {2.3}Besoins fonctionnels et critères d'acceptation}{3}{section.2.3}%
+\contentsline {section}{\numberline {2.4}Contraintes techniques}{3}{section.2.4}%
+\contentsline {chapter}{\numberline {III}Conception et modèle de données}{4}{chapter.3}%
+\contentsline {section}{\numberline {3.1}Modèle métier}{4}{section.3.1}%
+\contentsline {section}{\numberline {3.2}Types et validation}{4}{section.3.2}%
+\contentsline {section}{\numberline {3.3}Schéma relationnel}{5}{section.3.3}%
+\contentsline {section}{\numberline {3.4}Historique et unicité de la réservation}{5}{section.3.4}%
+\contentsline {section}{\numberline {3.5}Règles de cohérence}{5}{section.3.5}%
+\contentsline {chapter}{\numberline {IV}Architecture et réalisation technique}{6}{chapter.4}%
+\contentsline {section}{\numberline {4.1}Organisation en couches}{6}{section.4.1}%
+\contentsline {section}{\numberline {4.2}Environnement}{6}{section.4.2}%
+\contentsline {section}{\numberline {4.3}Communication réseau et contrôle des accès}{7}{section.4.3}%
+\contentsline {section}{\numberline {4.4}Format des échanges}{7}{section.4.4}%
+\contentsline {section}{\numberline {4.5}Séquence nominale de réservation}{7}{section.4.5}%
+\contentsline {section}{\numberline {4.6}Séquence d'erreur et concurrence}{8}{section.4.6}%
+\contentsline {section}{\numberline {4.7}Garanties de la transaction}{8}{section.4.7}%
+\contentsline {section}{\numberline {4.8}Cas du déplacement}{8}{section.4.8}%
+\contentsline {section}{\numberline {4.9}Collections et flux Java}{9}{section.4.9}%
+\contentsline {section}{\numberline {4.10}Travail en arrière-plan}{9}{section.4.10}%
+\contentsline {section}{\numberline {4.11}Échanges CSV}{9}{section.4.11}%
+\contentsline {chapter}{\numberline {V}Réalisation et parcours utilisateur}{10}{chapter.5}%
+\contentsline {section}{\numberline {5.1}Connexion et ouverture de session}{10}{section.5.1}%
+\contentsline {section}{\numberline {5.2}Recherche d'une fiche patient}{10}{section.5.2}%
+\contentsline {section}{\numberline {5.3}Planification de la consultation}{11}{section.5.3}%
+\contentsline {section}{\numberline {5.4}Suivi par le praticien}{12}{section.5.4}%
+\contentsline {section}{\numberline {5.5}Annulation et réactivation}{12}{section.5.5}%
+\contentsline {section}{\numberline {5.6}Administration du cabinet}{13}{section.5.6}%
+\contentsline {section}{\numberline {5.7}Indicateurs d'activité}{14}{section.5.7}%
+\contentsline {section}{\numberline {5.8}Import et export}{14}{section.5.8}%
+\contentsline {chapter}{\numberline {VI}Validation et perspectives}{15}{chapter.6}%
+\contentsline {section}{\numberline {6.1}Méthode de validation}{15}{section.6.1}%
+\contentsline {section}{\numberline {6.2}Reproduction des tests}{15}{section.6.2}%
+\contentsline {section}{\numberline {6.3}Comportement en cas de conflit}{16}{section.6.3}%
+\contentsline {section}{\numberline {6.4}Limites et perspectives}{16}{section.6.4}%
+\contentsline {chapter}{Conclusion générale}{17}{section*.7}%
+\contentsline {chapter}{Bibliographie}{18}{section*.8}%

@@ -1,0 +1,23 @@
+\babel@toc {french}{}\relax 
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {2.1}{\ignorespaces Cas d'utilisation principaux selon le profil\relax }}{2}{figure.2.1}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {3.1}{\ignorespaces Diagramme de classes métier et cardinalités\relax }}{4}{figure.3.1}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {4.1}{\ignorespaces Architecture logique des clients et du serveur\relax }}{6}{figure.4.1}%
+\contentsline {figure}{\numberline {4.2}{\ignorespaces Séquence nominale d'une réservation confirmée\relax }}{7}{figure.4.2}%
+\contentsline {figure}{\numberline {4.3}{\ignorespaces Séquence d'erreur après la réservation par un autre client\relax }}{8}{figure.4.3}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {5.1}{\ignorespaces Écran de connexion de MedAgenda\relax }}{10}{figure.5.1}%
+\contentsline {figure}{\numberline {5.2}{\ignorespaces Recherche de la fiche de Nora dans l'espace secrétariat\relax }}{10}{figure.5.2}%
+\contentsline {figure}{\numberline {5.3}{\ignorespaces Vue hebdomadaire et filtres de l'agenda du secrétariat\relax }}{11}{figure.5.3}%
+\contentsline {figure}{\numberline {5.4}{\ignorespaces Confirmation du rendez-vous de 15 h dans l'agenda\relax }}{11}{figure.5.4}%
+\contentsline {figure}{\numberline {5.5}{\ignorespaces Confirmation du passage au statut clôturé\relax }}{12}{figure.5.5}%
+\contentsline {figure}{\numberline {5.6}{\ignorespaces Rendez-vous de 15 h clôturé dans l'espace praticien\relax }}{12}{figure.5.6}%
+\contentsline {figure}{\numberline {5.7}{\ignorespaces Configuration des horaires de travail des praticiens\relax }}{13}{figure.5.7}%
+\contentsline {figure}{\numberline {5.8}{\ignorespaces Gestion des comptes et des rôles\relax }}{13}{figure.5.8}%
+\contentsline {figure}{\numberline {5.9}{\ignorespaces Statistiques du jeu de test sur la période sélectionnée\relax }}{14}{figure.5.9}%
+\contentsline {figure}{\numberline {5.10}{\ignorespaces Échanges CSV dans l'espace du secrétariat\relax }}{14}{figure.5.10}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {6.1}{\ignorespaces Message affiché après une réservation concurrente\relax }}{16}{figure.6.1}%
