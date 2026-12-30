@@ -1,0 +1,15 @@
+#!/bin/bash
+cd "$(dirname "$0")" || exit 1
+exec 9>"$XDG_RUNTIME_DIR/clinikflow.lock"
+flock -n 9 || exit 0
+serveur=
+trap 'if [[ $serveur ]]; then kill -- "-$serveur" 2>/dev/null; fi' EXIT
+if ! nc -z 127.0.0.1 5050; then
+    setsid mvn -q compile exec:java &
+    serveur=$!
+    until nc -z 127.0.0.1 5050; do
+        kill -0 "$serveur" 2>/dev/null || exit 1
+        sleep 0.5
+    done
+fi
+mvn -q javafx:run

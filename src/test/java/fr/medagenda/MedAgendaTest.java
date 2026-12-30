@@ -104,8 +104,8 @@ class MedAgendaTest {
 
     @Test
     void chaqueRoleRespecteLesAccesEtLePerimetreDuPraticien() throws Exception {
-        try (var secretaire = secretaire(); var praticien = connecter("praticien", "PratiDemo21!");
-             var autrePraticien = connecter("praticien2", "PratiDemo22!"); var admin = admin()) {
+        try (var secretaire = secretaire(); var praticien = connecter("lina.benali", "LinaDemo27!");
+             var autrePraticien = connecter("yassine.amrani", "YassineDemo27!"); var admin = admin()) {
             var premiers = agenda(praticien, "", "", "2", "", "TOUS");
             var seconds = agenda(autrePraticien, "", "", "1", "", "TOUS");
             assertFalse(premiers.isEmpty());
@@ -122,6 +122,11 @@ class MedAgendaTest {
             autrePraticien.appeler(CLOTURER, consultationAutre);
             assertTrue(agenda(autrePraticien, "", "", "", "", "CLOTURE").stream()
                     .anyMatch(l -> l.getFirst().equals(consultationAutre)));
+            refus(praticien, STATUT_RENDEZ_VOUS, consultationAutre, "ANNULE");
+            autrePraticien.appeler(STATUT_RENDEZ_VOUS, consultationAutre, "ANNULE");
+            autrePraticien.appeler(STATUT_RENDEZ_VOUS, consultationAutre, "CONFIRME");
+            assertTrue(agenda(autrePraticien, "", "", "", "", "CONFIRME").stream()
+                    .anyMatch(l -> l.getFirst().equals(consultationAutre)));
             refus(praticien, PATIENTS, "");
             refus(praticien, CSV_EXPORTER, "AGENDA");
             refus(praticien, RESERVER, "1", "1", "Motif");
@@ -132,7 +137,7 @@ class MedAgendaTest {
             refus(admin, CSV_EXPORTER, "PATIENTS");
             refus(admin, AGENDA, "", "", "", "", "");
             assertFalse(admin.appeler(COMPTES).isEmpty());
-            assertThrows(IllegalArgumentException.class, () -> connecter("praticien", "mot de passe faux"));
+            assertThrows(IllegalArgumentException.class, () -> connecter("lina.benali", "mot de passe faux"));
         }
     }
 

@@ -102,7 +102,22 @@ final class AgendaService {
     }
 
     static void terminer(Connection c, int id, Integer praticien, StatutRendezVous statut) throws SQLException {
-        RendezVous rendezVous = confirme(c, id, praticien);
+        appliquerStatut(c, confirme(c, id, praticien), statut);
+    }
+
+    static void changerStatut(Connection c, int id, int praticien, StatutRendezVous statut) throws SQLException {
+        RendezVous rendezVous = accessible(c, id, praticien);
+        if (rendezVous.statut() == statut) return;
+        if (rendezVous.statut() == ANNULE) {
+            Creneau cible = trouver(CabinetDao.creneaux(c), rendezVous.creneauId(), "Créneau");
+            verifierDisponibilitePatient(c, rendezVous.patientId(), cible, id);
+            occuper(c, cible, CabinetDao.horaires(c));
+        }
+        appliquerStatut(c, rendezVous, statut);
+    }
+
+    private static void appliquerStatut(Connection c, RendezVous rendezVous, StatutRendezVous statut) throws SQLException {
+        int id = rendezVous.id();
         CabinetDao.mettreAJour(c, new RendezVous(id, rendezVous.patientId(), rendezVous.creneauId(),
                 rendezVous.motifAdministratif(), statut));
         if (statut == ANNULE) {
@@ -133,11 +148,16 @@ final class AgendaService {
     }
 
     private static RendezVous confirme(Connection c, int id, Integer praticien) throws SQLException {
+        var rendezVous = accessible(c, id, praticien);
+        exiger(rendezVous.statut() == CONFIRME, "Seul un rendez-vous confirmé peut être modifié.");
+        return rendezVous;
+    }
+
+    private static RendezVous accessible(Connection c, int id, Integer praticien) throws SQLException {
         var rendezVous = CabinetDao.agenda(c).stream().filter(r -> r.id() == id).findFirst().orElse(null);
         exiger(rendezVous != null && (praticien == null
                         || Objects.equals(CabinetDao.creneaux(c).get(rendezVous.creneauId()).praticienId(), praticien)),
                 "Rendez-vous inaccessible.");
-        exiger(rendezVous.statut() == CONFIRME, "Seul un rendez-vous confirmé peut être modifié.");
         return rendezVous;
     }
 

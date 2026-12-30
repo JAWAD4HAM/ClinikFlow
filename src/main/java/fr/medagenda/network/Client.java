@@ -14,6 +14,7 @@ public final class Client implements AutoCloseable {
     private final DataOutputStream sortie;
     private final String identifiant;
     private final Role role;
+    private final String nomPraticien;
 
     public Client(String hote, int port, String login, String secret) throws IOException {
         try {
@@ -24,6 +25,7 @@ public final class Client implements AutoCloseable {
             var session = appeler(Action.CONNEXION, login, secret).getFirst();
             identifiant = session.get(0);
             role = Role.valueOf(session.get(1));
+            nomPraticien = session.size() > 2 ? session.get(2) : "";
         } catch (IOException | RuntimeException e) {
             close();
             throw e;
@@ -31,6 +33,7 @@ public final class Client implements AutoCloseable {
     }
 
     public String identifiant() { return identifiant; }
+    public String nomPraticien() { return nomPraticien; }
     public Role role() { return role; }
 
     public List<List<String>> appeler(Action action, String... arguments) throws IOException {

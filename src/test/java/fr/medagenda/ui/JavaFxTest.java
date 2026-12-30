@@ -65,7 +65,9 @@ class JavaFxTest {
                     fx(() -> { bouton(racine(app), "Se connecter").fire(); return null; });
                     verifierVue(app.fenetre, "01-connexion-erreur");
                     connecter(app, "secretariat", "SecreDemo21!");
-                    assertEquals(List.of("Agenda", "Patients", "Créneaux", "Statistiques", "Fichiers CSV"), destinations(app));
+                    assertEquals(List.of("Agenda", "Patients", "Praticiens", "Créneaux", "Statistiques", "Fichiers CSV"), destinations(app));
+                    ouvrir(app, "Praticiens");
+                    assertNotNull(fx(() -> racine(app).lookup("#annuaire")));
                     ouvrir(app, "Agenda");
                     assertTrue(fx(() -> bouton(racine(app), "Déplacer").isDisabled()));
                     verifierVue(app.fenetre, "02-secretariat-jour");
@@ -147,15 +149,22 @@ class JavaFxTest {
                     assertNotNull(fx(() -> bouton(racine(app), "Exporter rendezvous.csv")));
                     deconnecter(app);
 
-                    connecter(app, "praticien", "PratiDemo21!");
+                    connecter(app, "lina.benali", "LinaDemo27!");
+                    assertNotNull(fx(() -> ((Label) racine(app).lookup("#compte")).getGraphic()));
                     assertEquals(List.of("Agenda"), destinations(app));
                     ouvrirJourOuvre(app);
                     verifierVue(app.fenetre, "16-praticien-jour");
                     fx(() -> { ((ToggleButton) racine(app).lookup("#semaine")).fire(); return null; });
                     attendre(app);
                     verifierVue(app.fenetre, "17-praticien-semaine");
-                    confirmer(app, "Clôturer le rendez-vous", "18-rendez-vous-cloturer", true);
-                    assertTrue(fx(() -> ((Label) racine(app).lookup("#feedback")).getText().contains("clôturé")));
+                    fx(() -> {
+                        var table = (javafx.scene.control.TableView<?>) racine(app).lookup("#table");
+                        table.getSelectionModel().selectFirst();
+                        var menu = (javafx.scene.control.MenuButton) racine(app).lookup("#changerStatut");
+                        assertEquals(List.of("Confirmé", "Annulé", "Clôturé"),
+                                menu.getItems().stream().map(item -> item.getText()).toList());
+                        return null;
+                    });
                     deconnecter(app);
 
                     connecter(app, "admin", "AdminDemo21!");

@@ -99,8 +99,16 @@ final class ListesControleur {
     Parent praticiens() {
         Liste liste = new Liste("Équipe du cabinet", "Aucun praticien enregistré.");
         liste.colonne("N°", 0, 55);
-        liste.colonne("Nom", 1, 270);
-        liste.colonne("Spécialité", 2, 310);
+        var nom = colonne(liste.table, "Nom", 245, l -> l.get(1));
+        nom.setCellFactory(c -> new TableCell<>() {
+            @Override protected void updateItem(String item, boolean vide) {
+                super.updateItem(item, vide);
+                setText(vide ? null : item);
+                setGraphic(vide ? null : Annuaire.portrait(item, 40));
+            }
+        });
+        liste.colonne("Spécialité", 2, 190);
+        colonne(liste.table, "Contact professionnel", 310, l -> Annuaire.coordonnees(l.get(1)));
         Runnable actualiser = () -> liste.charger(Action.PRATICIENS);
         liste.action("+  Nouveau praticien", "primaire", () -> praticien(null, actualiser));
         liste.selection("Modifier", "", ligne -> praticien(ligne, actualiser));

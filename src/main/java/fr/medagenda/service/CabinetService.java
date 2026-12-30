@@ -37,6 +37,11 @@ public final class CabinetService {
         return compte;
     }
 
+    public String nomPraticien(Utilisateur utilisateur) throws SQLException {
+        if (utilisateur.praticienId() == null) return "";
+        return base.lire(c -> trouver(CabinetDao.praticiens(c), utilisateur.praticienId(), "Praticien").nom());
+    }
+
     public List<List<String>> executer(Compte session, Action action, List<String> args) throws SQLException {
         exiger(args.size() == action.arguments(), "Nombre de paramètres incorrect.");
         exiger(session != null && action.autorise(session.utilisateur().role()), "Accès refusé pour ce rôle.");
@@ -128,6 +133,11 @@ public final class CabinetService {
             }
             case DEPLACER -> {
                 AgendaService.deplacer(c, id(a.get(0)), id(a.get(1)));
+                yield List.of();
+            }
+            case STATUT_RENDEZ_VOUS -> {
+                AgendaService.changerStatut(c, id(a.getFirst()), u.praticienId(),
+                        choix(StatutRendezVous.class, a.get(1), "Statut"));
                 yield List.of();
             }
             case ANNULER, CLOTURER -> {
@@ -249,8 +259,8 @@ public final class CabinetService {
             CabinetDao.inserer(c, new Patient(5, "Inès Chraïbi", "0600000005", "ines@exemple.test"));
             creerCompteDemo(c, "admin", "AdminDemo21!", ADMINISTRATEUR, null);
             creerCompteDemo(c, "secretariat", "SecreDemo21!", SECRETAIRE, null);
-            creerCompteDemo(c, "praticien", "PratiDemo21!", PRATICIEN, 1);
-            creerCompteDemo(c, "praticien2", "PratiDemo22!", PRATICIEN, 2);
+            creerCompteDemo(c, "lina.benali", "LinaDemo27!", PRATICIEN, 1);
+            creerCompteDemo(c, "yassine.amrani", "YassineDemo27!", PRATICIEN, 2);
             for (int p = 1; p <= 3; p++) {
                 for (int j = 1; j <= 5; j++) {
                     CabinetDao.enregistrer(c, new Horaire(null, p, DayOfWeek.of(j), LocalTime.of(8, 0), LocalTime.of(17, 0)));

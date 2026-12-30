@@ -1,26 +1,26 @@
 .root {
-    -surface: #f2f6f7;
+    -surface: #f6faf7;
     -surface-blanche: #ffffff;
-    -surface-teintee: #e9f1f3;
-    -sur-surface: #182b38;
-    -sur-surface-secondaire: #465e6d;
-    -contour: #7a909b;
-    -separateur: #d7e3e7;
-    -primaire: #076960;
+    -surface-teintee: #eaf5ed;
+    -sur-surface: #163b2b;
+    -sur-surface-secondaire: #456653;
+    -contour: #71917d;
+    -separateur: #d3e7d9;
+    -primaire: #087647;
     -sur-primaire: #ffffff;
-    -primaire-hover: #06584f;
-    -primaire-presse: #08473f;
-    -primaire-conteneur: #d7f0eb;
-    -sur-primaire-conteneur: #104e46;
-    -turquoise-conteneur: #d8f2ed;
-    -sur-turquoise-conteneur: #13554d;
+    -primaire-hover: #066039;
+    -primaire-presse: #064b30;
+    -primaire-conteneur: #d9f3e2;
+    -sur-primaire-conteneur: #105b35;
+    -turquoise-conteneur: #d8f2df;
+    -sur-turquoise-conteneur: #135a36;
     -erreur: #9d2639;
     -erreur-conteneur: #fbe6ea;
-    -navigation: #142d3b;
-    -navigation-survol: #234251;
-    -navigation-selection: #315969;
-    -sur-navigation: #f1f7f9;
-    -sur-navigation-secondaire: #bcdae1;
+    -navigation: #ffffff;
+    -navigation-survol: #eaf7ee;
+    -navigation-selection: #ccefd9;
+    -sur-navigation: #10623a;
+    -sur-navigation-secondaire: #42694f;
     -fx-font-family: "System";
     -fx-font-size: 13px;
     -fx-base: -surface-blanche;
@@ -52,8 +52,8 @@
 }
 .connexion-formulaire { -fx-padding: 24; }
 .connexion-formulaire .primaire { -fx-min-height: 36; }
-.tiroir { -fx-background-color: -navigation; -fx-padding: 14 10 12; -fx-pref-width: 176; }
-.tiroir-compact { -fx-padding: 14 8 12; -fx-pref-width: 58; }
+.tiroir { -fx-background-color: -navigation; -fx-padding: 8 16; -fx-border-color: -separateur; -fx-border-width: 0 0 1 0; }
+.tiroir-compact { -fx-padding: 6 10; }
 .tiroir .nom-application, .compte { -fx-text-fill: -sur-navigation; }
 .marque-ligne { -fx-padding: 0 2 4; }
 .tiroir-compact .marque-ligne { -fx-alignment: center; }
@@ -98,7 +98,7 @@
 .table-cell { -fx-alignment: center-left; -fx-padding: 0 7; -fx-border-color: transparent; }
 .statut { -fx-padding: 3 6; -fx-background-radius: 7; -fx-font-size: 12px; -fx-font-weight: bold; }
 .statut-confirme, .statut-disponible, .statut-actif { -fx-background-color: -turquoise-conteneur; -fx-text-fill: -sur-turquoise-conteneur; }
-.statut-cloture, .statut-reserve { -fx-background-color: #e0ebf7; -fx-text-fill: #254a6b; }
+.statut-cloture, .statut-reserve { -fx-background-color: #e1f5e6; -fx-text-fill: #21633c; }
 .statut-annule, .statut-inactif, .statut-indisponible { -fx-background-color: -erreur-conteneur; -fx-text-fill: -erreur; }
 .button, .toggle-button, .combo-box-base, .text-input {
     -fx-background-color: -surface-blanche;
@@ -133,10 +133,11 @@
 .segment-semaine { -fx-background-radius: 0 8 8 0; -fx-border-radius: 0 8 8 0; }
 .toggle-button:selected { -fx-background-color: -primaire-conteneur; -fx-text-fill: -sur-primaire-conteneur; }
 .destination, .button.deconnexion {
-    -fx-alignment: center-left; -fx-background-color: transparent; -fx-border-color: transparent;
-    -fx-text-fill: -sur-navigation; -fx-min-height: 37; -fx-graphic-text-gap: 10;
+    -fx-alignment: center; -fx-background-color: transparent; -fx-border-color: transparent;
+    -fx-text-fill: -sur-navigation; -fx-min-height: 42; -fx-graphic-text-gap: 4;
 }
 .tiroir-compact .destination, .tiroir-compact .deconnexion { -fx-alignment: center; -fx-padding: 5 6; }
+.destination { -fx-padding: 7 12; }
 .destination:hover, .button.deconnexion:hover { -fx-background-color: -navigation-survol; }
 .destination:selected, .destination:selected:hover { -fx-background-color: -navigation-selection; -fx-text-fill: -sur-navigation; }
 .destination:focused, .button.deconnexion:focused { -fx-border-color: -sur-navigation; }

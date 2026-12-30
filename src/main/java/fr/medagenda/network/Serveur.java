@@ -91,7 +91,7 @@ public final class Serveur implements AutoCloseable {
                         socket.setSoTimeout(15_000);
                         session = cabinet.connecter(arguments.get(0), arguments.get(1));
                         var utilisateur = session.utilisateur();
-                        reponse.add(List.of(utilisateur.identifiant(), utilisateur.role().name()));
+                        reponse.add(List.of(utilisateur.identifiant(), utilisateur.role().name(), cabinet.nomPraticien(utilisateur)));
                         socket.setSoTimeout(0);
                     } else {
                         reponse.addAll(cabinet.executer(session, action, arguments));

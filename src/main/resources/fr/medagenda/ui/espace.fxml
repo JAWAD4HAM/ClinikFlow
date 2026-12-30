@@ -1,24 +1,26 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
-<?import javafx.scene.shape.SVGPath?>
+<?import javafx.scene.image.*?>
 <BorderPane xmlns:fx="http://javafx.com/fxml/1" styleClass="espace">
-    <left>
-        <VBox fx:id="tiroir" styleClass="tiroir" spacing="12">
+    <top>
+        <HBox fx:id="tiroir" styleClass="tiroir" alignment="CENTER_LEFT" spacing="12">
             <HBox fx:id="marqueLigne" styleClass="marque-ligne" alignment="CENTER_LEFT" spacing="10">
-                <StackPane styleClass="marque">
-                    <SVGPath content="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z" styleClass="croix"/>
-                </StackPane>
-                <Label fx:id="marque" text="MedAgenda" styleClass="nom-application"/>
+                <ImageView fx:id="symbole" fitHeight="36" preserveRatio="true">
+                    <image><Image url="@symbole.png"/></image>
+                </ImageView>
+                <ImageView fx:id="marque" accessibleText="MedAgenda" fitHeight="40" preserveRatio="true">
+                    <image><Image url="@medagenda.png"/></image>
+                </ImageView>
             </HBox>
-            <VBox fx:id="navigation" spacing="4" VBox.vgrow="ALWAYS"/>
-            <VBox fx:id="identite" spacing="2" styleClass="identite">
+            <HBox fx:id="navigation" alignment="CENTER" spacing="4" HBox.hgrow="ALWAYS"/>
+            <VBox fx:id="identite" spacing="2" styleClass="identite" maxWidth="215">
                 <Label fx:id="compte" styleClass="compte" maxWidth="Infinity"/>
                 <Label fx:id="role" styleClass="role"/>
             </VBox>
             <Button fx:id="deconnecter" text="Déconnexion" accessibleText="Déconnexion" styleClass="deconnexion" maxWidth="Infinity"/>
-        </VBox>
-    </left>
+        </HBox>
+    </top>
     <center>
         <VBox styleClass="principal" spacing="10">
             <VBox spacing="2" styleClass="entete">

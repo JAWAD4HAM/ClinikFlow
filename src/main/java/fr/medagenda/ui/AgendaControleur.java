@@ -101,10 +101,16 @@ final class AgendaControleur {
                 actualiser();
             });
         } else {
-            var cloturer = bouton("Clôturer le rendez-vous", "tonal", () -> changerStatut(Action.CLOTURER,
-                    "Clôturer le rendez-vous", "Clôturer ce rendez-vous ?", "Rendez-vous clôturé."));
-            cloturer.disableProperty().bind(nonConfirme);
-            actions.getChildren().add(cloturer);
+            selectionner(statut, "TOUS");
+            var menu = new MenuButton("Changer le statut");
+            menu.setId("changerStatut");
+            menu.disableProperty().bind(table.getSelectionModel().selectedItemProperty().isNull());
+            for (var etat : StatutRendezVous.values()) {
+                var option = new MenuItem(etat.toString());
+                option.setOnAction(e -> changerStatut(etat));
+                menu.getItems().add(option);
+            }
+            actions.getChildren().add(menu);
             actualiser();
         }
     }
@@ -119,6 +125,18 @@ final class AgendaControleur {
     }
 
     private List<String> selection() { return table.getSelectionModel().getSelectedItem(); }
+
+    private void changerStatut(StatutRendezVous etat) {
+        var rdv = selection();
+        if (rdv == null || rdv.get(6).equals(etat.name())) return;
+        String texte = rdv.get(3) + " — " + debut(rdv).format(JOUR) + " à " + debut(rdv).format(HEURE)
+                + "\n\nNouveau statut : " + etat;
+        if (etat == StatutRendezVous.ANNULE) texte += "\nLe créneau sera libéré.";
+        if (espace.confirmer("Changer le statut", texte, "Appliquer")) {
+            espace.mutation(Action.STATUT_RENDEZ_VOUS, "Statut enregistré : " + etat,
+                    this::actualiser, rdv.getFirst(), etat.name());
+        }
+    }
 
     private void changerStatut(Action action, String titre, String texte, String succes) {
         var selection = selection();

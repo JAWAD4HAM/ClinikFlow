@@ -1,0 +1,444 @@
+\documentclass[11pt,a4paper,oneside]{report}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
+\usepackage{lmodern,microtype,amsmath}
+\usepackage[a4paper,margin=2.35cm,headheight=16pt]{geometry}
+\usepackage{graphicx,booktabs,tabularx,array,fancyhdr,titlesec,caption,enumitem,xcolor,tikz,etoolbox}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{plainpages=false,pdftitle={MedAgenda -- Gestion des consultations d'un cabinet médical},pdfauthor={Zouheir Badr, Achraf Mabrouk, Jaouad Ouhammou}}
+\definecolor{green}{HTML}{087647}
+\definecolor{ink}{HTML}{123D32}
+\definecolor{mint}{HTML}{EAF5EF}
+\definecolor{slate}{HTML}{425B53}
+\graphicspath{{images/}}
+\renewcommand{\thechapter}{\Roman{chapter}}
+\renewcommand{\thesection}{\arabic{chapter}.\arabic{section}}
+\renewcommand{\thefigure}{\arabic{chapter}.\arabic{figure}}
+\renewcommand{\thetable}{\arabic{chapter}.\arabic{table}}
+\titleformat{\chapter}[hang]{\color{ink}\sffamily\bfseries\LARGE}{\color{green}\thechapter}{.6em}{}
+\titlespacing*{\chapter}{0pt}{0pt}{15pt}
+\titleformat{\section}{\large\sffamily\bfseries\color{green}}{\thesection}{.65em}{}
+\titlespacing*{\section}{0pt}{13pt}{5pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.25}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\captionsetup{font=small,labelfont={bf,color=green},skip=6pt,hypcap=false}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\bfseries\color{green}MedAgenda}
+\fancyhead[R]{\small\sffamily\color{slate}\nouppercase{\leftmark}}
+\fancyfoot[L]{\small\sffamily\color{slate}EMSI \quad Java avancé}
+\fancyfoot[R]{\sffamily\bfseries\color{green}\thepage}
+\renewcommand{\chaptermark}[1]{\markboth{#1}{}}
+\fancypagestyle{plain}{\fancyhead{}\renewcommand{\headrulewidth}{0pt}}
+\raggedbottom
+\newcommand{\front}[1]{\chapter*{#1}\markboth{#1}{}\phantomsection\addcontentsline{toc}{chapter}{#1}}
+\newcommand{\shot}[3][.96]{\begin{center}\includegraphics[width=#1\linewidth,height=8.3cm,keepaspectratio]{#2.png}\captionof{figure}{#3}\end{center}}
+\newcommand{\headcell}[1]{\textcolor{ink}{\sffamily\bfseries #1}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\tabcap}[1]{\captionof{table}{#1}}
+\tikzset{box/.style={draw=green,fill=mint,rounded corners=2pt,align=center,inner sep=7pt,font=\small\sffamily},link/.style={-Latex,draw=green,thick},rel/.style={draw=green,thick},lbl/.style={font=\footnotesize\sffamily,fill=white,inner sep=2pt}}
+\begin{document}
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+\centering
+\includegraphics[width=8cm]{emsi.png}\par
+\vspace{.6cm}
+{\large\sffamily École Marocaine des Sciences de l'Ingénieur\par}
+{\normalsize Ingénierie Informatique et Réseaux \quad 4\textsuperscript{e} année\par}
+\vspace{1.45cm}
+{\large\bfseries\sffamily\color{green} JAVA AVANCÉ \quad / \quad MINI-PROJET 04\par}
+\vspace{.6cm}
+{\color{green}\rule{\linewidth}{1pt}}\par
+\vspace{.65cm}
+\includegraphics[width=9cm]{medagenda.png}\par
+\vspace{.45cm}
+{\LARGE\bfseries\sffamily\color{ink} Gestion des consultations\\[3pt] d'un cabinet médical\par}
+\vspace{.5cm}
+{\color{green}\rule{\linewidth}{1pt}}\par
+\vspace{1.6cm}
+\begin{minipage}[t]{.52\linewidth}
+{\large\sffamily\bfseries\color{green}Réalisé par}\par
+Zouheir Badr\\Achraf Mabrouk\\Jaouad Ouhammou
+\end{minipage}\hfill
+\begin{minipage}[t]{.40\linewidth}
+{\large\sffamily\bfseries\color{green}Encadré par}\par
+Pr Yassine Rhazali
+\end{minipage}
+\vfill
+{\large\sffamily Année universitaire 2026--2027\par}
+\end{titlepage}
+\pagenumbering{roman}
+\hypersetup{pageanchor=true}
+\front{Remerciements}
+Nous remercions le professeur Yassine Rhazali pour son encadrement dans le module de Java avancé. Le sujet proposé nous a permis de mettre en pratique les notions de programmation concurrente, de communication réseau et de persistance dans une application où la cohérence des données a une conséquence immédiate pour l'utilisateur.
+
+Nous remercions également l'équipe pédagogique de l'EMSI pour les enseignements qui ont accompagné ce travail. La réalisation de MedAgenda nous a conduits à confronter nos choix de conception à des situations concrètes, notamment lorsqu'un créneau devient indisponible entre l'ouverture d'un formulaire et sa validation.
+
+\section*{Résumé}
+MedAgenda est une application de bureau qui organise les consultations d'un cabinet médical fictif. Le secrétariat gère les patients et les rendez-vous. Chaque praticien consulte son agenda et met à jour le statut de ses consultations. L'administrateur gère les comptes et les horaires.
+
+L'application associe une interface JavaFX à un serveur Java accessible par sockets TCP. Le serveur contrôle les autorisations et exécute les écritures dans des transactions JDBC. Une contrainte d'unicité empêche deux réservations actives sur un même créneau. L'application prend également en charge les échanges CSV et les statistiques par période.
+
+Les treize tests exécutés sur Linux ont réussi. Ils couvrent notamment la concurrence entre deux clients, l'annulation, le rejet d'un fichier CSV incorrect et la confidentialité des données selon le rôle.
+
+\textbf{Mots-clés}\quad JavaFX, JDBC, sockets TCP, concurrence, rendez-vous, CSV.
+\section*{Abstract}
+MedAgenda is a desktop application for scheduling appointments in a fictional medical practice. Reception staff manage patient records and bookings. Practitioners view their own schedules and update appointment statuses. Administrators manage accounts and working hours.
+
+A JavaFX client communicates with a central Java server over TCP sockets. The server checks permissions and uses JDBC transactions to prevent double bookings. The application supports CSV exchange and appointment statistics. All thirteen tests passed on Linux, including concurrent booking and role-based access checks.
+
+\textbf{Keywords}\quad JavaFX, JDBC, TCP sockets, concurrency, appointment scheduling.
+\begingroup
+\setlength{\parskip}{0pt}
+\setlength{\parindent}{0pt}
+\makeatletter
+\patchcmd{\l@chapter}{\setlength\@tempdima{1.5em}}{\setlength\@tempdima{2.6em}}{}{}
+\let\medchapter\l@chapter
+\renewcommand{\l@chapter}[2]{\vspace{-5pt}\medchapter{#1}{#2}}
+\makeatother
+\footnotesize
+\renewcommand{\contentsname}{Table des matières}
+\tableofcontents
+\endgroup
+\listoffigures
+\listoftables
+\clearpage
+\pagenumbering{arabic}
+\chapter{Introduction générale}
+\section{Contexte et problématique}
+Lorsqu'une patiente appelle pour prendre rendez-vous, le secrétariat doit identifier sa fiche, trouver un praticien disponible et confirmer une heure. Entre la consultation de l'agenda et la validation du formulaire, un autre poste peut réserver le même créneau. Une simple vérification à l'affichage laisse donc subsister un risque de conflit.
+
+La question qui guide le projet est la suivante. Comment partager un agenda entre plusieurs utilisateurs tout en garantissant qu'un créneau ne reçoit qu'une réservation active et que chaque rôle accède aux seules informations nécessaires à son travail ?
+
+\section{Objectifs et périmètre}
+Le mini-projet 04 porte sur l'organisation administrative des consultations \cite{cdc}. MedAgenda conserve l'identité et les coordonnées des patients, les horaires des praticiens, les créneaux et les rendez-vous. Un motif administratif décrit la demande, par exemple une consultation de suivi. Le diagnostic, les prescriptions et le dossier médical clinique restent hors périmètre. Toutes les données de démonstration sont fictives.
+
+\section{Exemple de décision à prendre}
+La secrétaire voit une plage libre à 15 h. Avant qu'elle confirme, un autre poste enregistre un rendez-vous à cette heure. Le premier formulaire contient alors une information périmée. Le serveur doit refuser cette demande, préserver la réservation déjà enregistrée et permettre à la secrétaire de proposer une autre heure.
+
+Le projet vise à rendre les opérations courantes accessibles depuis une interface graphique, à centraliser les décisions de réservation et à permettre la vérification du comportement du système par des tests reproductibles.
+
+\section{Organisation du rapport}
+Le chapitre suivant précise les besoins, les acteurs et les règles de gestion. Le troisième chapitre présente le modèle métier et la base relationnelle. Le quatrième décrit l'architecture Java et le traitement des demandes concurrentes. Le cinquième suit un rendez-vous dans l'interface. Enfin, le dernier chapitre confronte les résultats aux critères d'acceptation et expose les limites du prototype.
+\chapter{Cahier des charges}
+\section{Acteurs et responsabilités}
+Les trois profils utilisent le même serveur. Après authentification, celui-ci associe la connexion à un compte et vérifie les droits pour chaque action. Le tableau suivant précise le périmètre de chacun.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}P{3cm}YY@{}}
+\toprule
+\headcell{Acteur}&\headcell{Responsabilités}&\headcell{Limites d'accès}\\\midrule
+Secrétariat&Créer et modifier les fiches. Réserver, déplacer et annuler. Consulter les statistiques.&Accès administratif aux patients et à l'agenda. Gestion des comptes réservée à l'administrateur.\\
+Praticien&Consulter son agenda et modifier le statut de ses rendez-vous.&Agenda personnel. Le serveur masque le téléphone et l'e-mail du patient.\\
+Administrateur&Gérer les praticiens, les horaires, les créneaux et les comptes.&Accès aux référentiels et aux droits. Les fiches patients relèvent du secrétariat.\\\bottomrule
+\end{tabularx}
+\tabcap{Répartition des responsabilités par profil}
+\end{center}
+\section{Cas d'utilisation}
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\draw[green,rounded corners] (3,-.7) rectangle (15.5,6.5);
+\node[anchor=west,font=\small\sffamily\bfseries,text=green] at (3.2,6.18){MedAgenda};
+\foreach \y/\name in {5/Secrétariat,2.9/Praticien,.8/Administration}{
+\draw[ink,thick] (1.35,\y+.48) circle (.18);
+\draw[ink,thick] (1.35,\y+.3)--(1.35,\y-.25) (1.05,\y+.12)--(1.65,\y+.12) (1.05,\y-.6)--(1.35,\y-.25)--(1.65,\y-.6);
+\node[font=\footnotesize\sffamily] at (1.35,\y-.92){\name};}
+\foreach \y/\a/\b in {5/Gérer les patients/Planifier les rendez-vous,2.9/Consulter son agenda/Modifier le statut,.8/Gérer les comptes/Définir les horaires}{
+\node[ellipse,draw=green,fill=mint,font=\small\sffamily,minimum width=4.7cm,minimum height=1cm] (l) at (6.1,\y){\a};
+\node[ellipse,draw=green,fill=mint,font=\small\sffamily,minimum width=5.1cm,minimum height=1cm] (r) at (12.2,\y){\b};
+\draw[slate] (1.65,\y+.12)--(l.west);
+\draw[slate] (1.65,\y+.12)--(2.45,\y+.82)--(12.2,\y+.82)--(r.north);}
+\end{tikzpicture}
+\captionof{figure}{Cas d'utilisation principaux selon le profil}
+\end{center}
+\clearpage
+\section{Besoins fonctionnels et critères d'acceptation}
+Un critère d'acceptation décrit un résultat observable. Il permet de décider si une fonctionnalité répond au besoin initial.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}P{3.1cm}YY@{}}
+\toprule
+\headcell{Besoin}&\headcell{Action}&\headcell{Résultat attendu}\\\midrule
+Fiche patient&Saisir le nom, le téléphone et l'e-mail.&Une fiche valide est enregistrée. Une saisie incorrecte produit un message explicite.\\
+Disponibilités&Définir les horaires puis créer un créneau.&Le créneau respecte la plage de travail et ne chevauche aucun autre créneau du praticien.\\
+Réservation&Choisir le patient, la date et le créneau.&Le rendez-vous apparaît comme confirmé. Le créneau devient réservé.\\
+Déplacement&Choisir une nouvelle heure.&L'ancien créneau se libère après validation. En cas d'échec, la réservation initiale subsiste.\\
+Annulation&Annuler un rendez-vous confirmé.&La ligne reste dans l'historique et disparaît de la vue des rendez-vous actifs.\\
+Recherche&Combiner la période, le patient, le praticien et le statut.&Chaque ligne respecte les filtres et les droits du compte.\\
+Échange CSV&Importer un fichier ou exporter une liste.&Une erreur de date indique la ligne fautive et annule l'import.\\
+Statistiques&Choisir une période.&Les totaux par statut et par praticien concordent avec l'agenda de la période.\\
+\bottomrule
+\end{tabularx}
+\tabcap{Exigences fonctionnelles et résultats attendus}
+\end{center}
+\section{Contraintes techniques}
+Le cahier des charges impose les collections Java, les flux de traitement, la synchronisation des opérations concurrentes, une base relationnelle et une communication par sockets. Le projet utilise JDBC pour la persistance et JavaFX pour l'interface. Les tâches longues s'exécutent en arrière-plan afin de préserver la réactivité de la fenêtre.
+
+Le client et le serveur peuvent communiquer sur un réseau local de développement. Les tests présentés dans ce rapport utilisent la boucle locale. Les données fictives permettent d'illustrer les scénarios sans exposer de dossier réel.
+\chapter{Conception et modèle de données}
+\section{Modèle métier}
+La classe \code{Patient} porte les informations administratives. Un \code{Praticien} possède une spécialité et des plages de travail récurrentes. Un \code{Creneau} matérialise une disponibilité datée. Le \code{RendezVous} relie un patient à un créneau et conserve le motif et le statut.
+
+Le modèle distingue l'horaire hebdomadaire du créneau daté. Par exemple, un horaire le mardi de 8 h à 17 h autorise la création d'un créneau précis le mardi 29 décembre de 15 h à 15 h 30. Cette distinction permet de rendre une demi-heure indisponible sans modifier la semaine type.
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\newcommand{\entity}[4]{\node[box,minimum width=4.3cm,minimum height=2.5cm] (#1) at #2 {\textbf{#3}\\[4pt]#4};}
+\entity{p}{(2.45,5.5)}{Patient}{id : Integer\\ nom : String\\ telephone, email : String}
+\entity{r}{(8.15,5.5)}{RendezVous}{id, patientId : Integer\\ creneauId : Integer\\ motif, statut}
+\entity{c}{(13.85,5.5)}{Creneau}{id, praticienId : Integer\\ debut, fin : LocalDateTime\\ etat : EtatCreneau}
+\entity{u}{(2.45,1.2)}{Utilisateur}{id, identifiant\\ role : Role\\ praticienId, actif}
+\entity{h}{(8.15,1.2)}{Horaire}{id, praticienId : Integer\\ jour : DayOfWeek\\ debut, fin : LocalTime}
+\entity{d}{(13.85,1.2)}{Praticien}{id : Integer\\ nom : String\\ specialite : String}
+\draw[rel] (p.east)--node[above,lbl,pos=.15]{1}node[above,lbl,pos=.85]{0..*}(r.west);
+\draw[rel] (r.east)--node[above,lbl,pos=.15]{0..*}node[above,lbl,pos=.85]{1}(c.west);
+\draw[rel] (c.south)--node[right,lbl,pos=.15]{0..*}node[right,lbl,pos=.85]{1}(d.north);
+\draw[rel] (h.east)--node[above,lbl,pos=.15]{0..*}node[above,lbl,pos=.85]{1}(d.west);
+\draw[rel] (u.south)--++(0,-.65) -| node[pos=.15,below,lbl]{0..1}node[pos=.85,below,lbl]{0..1}(d.south);
+\end{tikzpicture}
+\captionof{figure}{Diagramme de classes métier et cardinalités}
+\end{center}
+\section{Types et validation}
+Les entités Java sont des \emph{records}. Les dates et heures utilisent les types de \code{java.time}. Les énumérations limitent les valeurs du rôle, de l'état du créneau et du statut du rendez-vous. Les identifiants numériques relient les objets chargés par le DAO. Le serveur contrôle les champs et les relations avant de transmettre les écritures à la base. Par exemple, le numéro de téléphone doit contenir entre 8 et 15 chiffres, après retrait des séparateurs. Le nom du patient est limité à 120 caractères et le motif administratif à 160 caractères.
+\clearpage
+\section{Schéma relationnel}
+Les scripts \code{schema.sql} et \code{schema-mysql.sql} définissent les tables et les contraintes pour H2 et MySQL. Le tableau présente les clés principales et les relations. Une clé étrangère impose l'existence de la ligne référencée.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}P{2.6cm}P{1.5cm}P{4.7cm}Y@{}}
+\toprule
+\headcell{Table}&\headcell{Clé}&\headcell{Clés étrangères}&\headcell{Contraintes principales}\\\midrule
+Patient&id&--&Nom non vide, téléphone et e-mail obligatoires.\\
+Praticien&id&--&Nom et spécialité obligatoires.\\
+Horaire&id&praticien\_id vers Praticien&Jour de 1 à 7, début antérieur à la fin.\\
+Creneau&id&praticien\_id vers Praticien&Unicité du couple praticien et début. Fin le même jour.\\
+RendezVous&id&patient\_id vers Patient, creneau\_id vers Creneau&Statut contrôlé et unicité de l'occupation active.\\
+Utilisateur&id&praticien\_id vers Praticien&Identifiant unique. Lien obligatoire pour le rôle praticien.\\
+\bottomrule
+\end{tabularx}
+\tabcap{Modèle relationnel et contraintes de cohérence}
+\end{center}
+\section{Historique et unicité de la réservation}
+Un créneau peut apparaître dans plusieurs rendez-vous historiques. Une annulation libère la plage, mais la ligne reste consultable. Pour concilier ces deux propriétés, la base calcule une colonne \code{occupation}. Elle contient l'identifiant du créneau pour un rendez-vous confirmé ou clôturé et la valeur \code{NULL} pour une annulation.
+
+La contrainte unique sur cette colonne interdit deux occupations simultanées. Par exemple, l'annulation du rendez-vous 81 sur le créneau 42 laisse une occupation nulle. Le rendez-vous 82 peut alors occuper le créneau 42. Une seconde réservation active sur 42 échoue.
+
+\section{Règles de cohérence}
+Le service contrôle également les chevauchements. Deux créneaux consécutifs sont possibles lorsque la fin du premier correspond au début du second. Pour un même patient, deux rendez-vous actifs ne peuvent pas se chevaucher, même auprès de praticiens différents. Ces contrôles s'appliquent aussi lors d'un déplacement et de l'import d'un agenda.
+\chapter{Architecture et réalisation technique}
+\section{Organisation en couches}
+MedAgenda s'appuie sur une architecture client-serveur. Les vues FXML et les feuilles CSS décrivent l'interface. Les contrôleurs JavaFX pilotent les interactions. Le serveur applique les règles métier et délègue les accès SQL à la couche DAO. Cette séparation reprend le principe du modèle-vue-contrôleur pour l'interface et centralise les décisions qui concernent plusieurs postes.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[box,minimum width=4.6cm] (a) at (2.5,4.7){\textbf{Poste du secrétariat}\\JavaFX et contrôleurs};
+\node[box,minimum width=4.6cm] (b) at (2.5,1.6){\textbf{Poste du praticien}\\JavaFX et contrôleurs};
+\node[box,minimum width=4.5cm] (c) at (8.45,3.15){\textbf{Serveur central}\\Session et autorisations\\Services métier};
+\node[box,minimum width=3.8cm] (d) at (14.1,3.15){\textbf{Persistance}\\CabinetDao et Base\\H2 ou MySQL};
+\draw[link] (a.east)--node[above,lbl]{TCP}(c.north west);
+\draw[link] (b.east)--node[below,lbl]{TCP}(c.south west);
+\draw[link] (c.east)--node[above,lbl]{JDBC}(d.west);
+\end{tikzpicture}
+\captionof{figure}{Architecture logique des clients et du serveur}
+\end{center}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}P{2.3cm}P{4.6cm}Y@{}}
+\toprule
+\headcell{Package}&\headcell{Exemples de classes}&\headcell{Responsabilité}\\\midrule
+\code{ui}&MedAgenda, AgendaControleur&Afficher les données, recueillir les choix et lancer les tâches.\\
+\code{network}&Client, Serveur, Protocole&Échanger les requêtes et les réponses sur TCP.\\
+\code{service}&CabinetService, AgendaService&Autoriser les actions et valider les règles du cabinet.\\
+\code{dao}&Base, CabinetDao&Exécuter le SQL et gérer les transactions.\\
+\code{model}&Patient, Creneau, RendezVous&Représenter les entités et leurs états.\\\bottomrule
+\end{tabularx}
+\tabcap{Responsabilités des packages Java}
+\end{center}
+\section{Environnement}
+Le projet utilise Java 21, JavaFX 21 et Maven \cite{sources}. H2 stocke les données localement. Le pilote MySQL permet d'utiliser un serveur de base de données distinct. Maven déclare les dépendances et exécute les tests JUnit.
+\clearpage
+\section{Communication réseau et contrôle des accès}
+Le serveur écoute par défaut sur le port 5050. La première demande d'un client ouvre une session avec l'action \code{CONNEXION}. Le serveur vérifie l'identifiant, le mot de passe et l'état du compte. Les mots de passe sont dérivés par PBKDF2 avec HMAC-SHA256 et un sel aléatoire. À chaque action, le serveur vérifie le rôle et la validité de la session. Lorsqu'un administrateur désactive un compte, la prochaine requête de ce compte échoue, même si la fenêtre est encore ouverte.
+
+\section{Format des échanges}
+Le protocole transmet des lignes de champs UTF-8, avec des longueurs codées sur 32 bits. Une réponse commence par \code{OK} ou \code{ERREUR}. Le lecteur limite la taille des champs et le nombre de lignes. Le protocole est en clair. Son utilisation se limite ici à un environnement de développement avec des données fictives.
+
+Pour la réservation, le client transmet l'action \code{RESERVER} et trois arguments dans un ordre fixe. Le serveur vérifie le nombre d'arguments avant de traiter la requête. L'exemple ci-dessous représente les champs logiques d'une demande, indépendamment de leur codage binaire.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}P{3.5cm}P{3.6cm}Y@{}}
+\toprule
+\headcell{Champ}&\headcell{Exemple}&\headcell{Interprétation}\\\midrule
+Action&\code{RESERVER}&Demande de création d'un rendez-vous.\\
+Patient&\code{1}&Identifiant de la fiche de Nora.\\
+Créneau&\code{42}&Identifiant illustratif de la plage choisie.\\
+Motif&Consultation de suivi&Motif administratif du rendez-vous.\\\bottomrule
+\end{tabularx}
+\tabcap{Exemple de requête de réservation}
+\end{center}
+
+\section{Séquence nominale de réservation}
+La secrétaire choisit un patient et un créneau. Le contrôleur transmet la demande au serveur. Le service vérifie la disponibilité au moment de l'écriture, puis confirme l'opération après validation de la transaction.
+\newcommand{\lifelines}{%
+\foreach \x/\n in {1.6/JavaFX,5.9/Serveur,10.2/AgendaService,14.5/JDBC}{
+\node[box,minimum width=2.9cm] at (\x,0){\n};
+\draw[dashed,slate] (\x,-.45)--(\x,-7.9);}}
+\newcommand{\msg}[4]{\draw[link] (#1,#3)--node[above,lbl]{#4}(#2,#3);}
+\newcommand{\ret}[4]{\draw[link,dashed] (#1,#3)--node[above,lbl]{#4}(#2,#3);}
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=.85cm]
+\lifelines
+\msg{1.6}{5.9}{-1.15}{RESERVER}
+\msg{5.9}{10.2}{-2.15}{Vérifier les droits}
+\msg{10.2}{14.5}{-3.15}{Lire les disponibilités}
+\msg{10.2}{14.5}{-4.15}{Réserver le créneau}
+\msg{10.2}{14.5}{-5.15}{Insérer le rendez-vous}
+\ret{14.5}{10.2}{-6.15}{Validation}
+\ret{10.2}{5.9}{-6.85}{Succès}
+\ret{5.9}{1.6}{-7.55}{OK}
+\end{tikzpicture}
+\captionof{figure}{Séquence nominale d'une réservation confirmée}
+\end{center}
+\clearpage
+\section{Séquence d'erreur et concurrence}
+Deux clients peuvent lire la même disponibilité avant de valider leur demande. Le serveur sérialise les écritures dans \code{Base.transaction}. La première transaction réserve la plage. La seconde constate que le créneau est occupé et renvoie un message d'erreur. La transaction annule toute écriture partielle.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=.85cm]
+\lifelines
+\msg{1.6}{5.9}{-1.15}{RESERVER}
+\msg{5.9}{10.2}{-2.15}{Contrôler la demande}
+\msg{10.2}{14.5}{-3.15}{Lire le créneau}
+\ret{14.5}{10.2}{-4.15}{État réservé}
+\msg{10.2}{14.5}{-5.15}{Annuler la transaction}
+\ret{10.2}{5.9}{-6.15}{Créneau indisponible}
+\ret{5.9}{1.6}{-7.15}{ERREUR}
+\end{tikzpicture}
+\captionof{figure}{Séquence d'erreur après la réservation par un autre client}
+\end{center}
+\section{Garanties de la transaction}
+La connexion JDBC désactive la validation automatique. Le serveur appelle \code{commit()} lorsque toutes les opérations ont réussi et \code{rollback()} en cas d'erreur \cite{jdbc}. Une mise à jour conditionnelle fait passer le créneau de \code{DISPONIBLE} à \code{RESERVE}. Le service exige qu'une seule ligne ait changé. La contrainte unique en base complète ce contrôle.
+
+\section{Cas du déplacement}
+Le déplacement suit le même principe. Le service réserve le nouveau créneau, modifie le rendez-vous puis libère l'ancien créneau. Si une étape échoue, le retour arrière préserve la réservation initiale.
+\clearpage
+\section{Collections et flux Java}
+Le DAO charge les patients et les praticiens dans des dictionnaires indexés par identifiant. L'agenda est représenté par une liste de rendez-vous. Un ensemble d'identifiants détecte les doublons lors de l'import CSV. Les flux Java permettent de filtrer les lignes, de les trier et de regrouper les résultats \cite{streams}.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}P{5.3cm}Y@{}}
+\toprule
+\headcell{Structure ou opération}&\headcell{Utilisation dans MedAgenda}\\\midrule
+\code{Map<Integer, Patient>}&Retrouver la fiche associée à un rendez-vous.\\
+\code{Map<Integer, Praticien>}&Associer l'identifiant du praticien à son nom.\\
+\code{List<RendezVous>}&Parcourir les rendez-vous de l'agenda.\\
+\code{HashSet<Integer>}&Repérer un identifiant répété dans un fichier.\\
+\code{filter()} et \code{sorted()}&Sélectionner les rendez-vous de la période et les classer chronologiquement.\\
+\code{groupingBy()} et \code{counting()}&Calculer les totaux par praticien et par statut.\\\bottomrule
+\end{tabularx}
+\tabcap{Structures et traitements utilisés dans le projet}
+\end{center}
+\section{Travail en arrière-plan}
+La méthode \code{MedAgenda.executer} confie les appels réseau à une tâche JavaFX exécutée sur un thread dédié. Le client désactive les commandes concernées pendant l'opération et affiche un indicateur de chargement. Le gestionnaire de succès actualise la vue. Le gestionnaire d'échec affiche le message reçu. Ce mécanisme évite de bloquer le thread graphique pendant une lecture de l'agenda ou un export \cite{javafx}.
+
+\section{Échanges CSV}
+Le projet fournit trois fichiers d'exemple. \code{patients\_demo.csv} contient les fiches administratives, \code{praticiens.csv} décrit l'équipe et \code{rendezvous.csv} représente l'agenda. Le serveur vérifie les en-têtes, les valeurs, les dates et les identifiants. Il annule l'ensemble de l'import si une ligne échoue.
+
+Le fichier d'agenda relie chaque rendez-vous à un patient, un praticien et un créneau. L'import doit donc vérifier que les références correspondent aux données du cabinet. Un fichier bien formé peut néanmoins être refusé s'il propose une plage déjà occupée.
+
+Les accès locaux sont synchronisés. Pour un export, le client écrit d'abord dans un fichier temporaire puis remplace la destination. Cette procédure évite de laisser un fichier final partiellement écrit si la génération échoue.
+\chapter{Réalisation et parcours utilisateur}
+\section{Connexion et ouverture de session}
+L'utilisateur saisit ses identifiants dans la fenêtre de connexion. Sur le poste Linux de démonstration, l'option de mémorisation utilise le trousseau du système. Après authentification, le menu présente les fonctions accessibles au compte. Les captures du chapitre proviennent de scénarios JavaFX réalisés sur des données fictives.
+\shot{00-connexion-1320}{Écran de connexion de MedAgenda}
+\section{Recherche d'une fiche patient}
+Nora El Mansouri souhaite une consultation de suivi. La secrétaire saisit son prénom dans la rubrique Patients. Le résultat permet de vérifier son identité et ses coordonnées avant de créer un rendez-vous. Si la fiche n'existe pas, le secrétariat peut la créer à partir du même écran.
+\shot{nora-detail}{Recherche de la fiche de Nora dans l'espace secrétariat}
+\clearpage
+\section{Planification de la consultation}
+Le secrétariat peut parcourir la journée ou la semaine et filtrer les rendez-vous selon le praticien, le patient et le statut. Dans le scénario retenu, la secrétaire choisit le mardi 29 décembre 2026 à 15 h, auprès du Dr Lina Benali. Elle saisit le motif administratif « Consultation de suivi » et valide le formulaire.
+\shot{03-secretariat-semaine-1320}{Vue hebdomadaire et filtres de l'agenda du secrétariat}
+La confirmation ajoute une ligne à l'agenda. La fiche de Nora comporte aussi une consultation antérieure à 9 h. L'heure et le motif permettent de distinguer les deux rendez-vous.
+\shot{confirmation-detail}{Confirmation du rendez-vous de 15 h dans l'agenda}
+\clearpage
+\section{Suivi par le praticien}
+Le Dr Lina Benali ouvre sa session. Son agenda contient uniquement ses consultations. Le serveur détermine le praticien à partir du compte connecté. Il ignore toute tentative de sélectionner l'agenda d'un autre praticien.
+\shot[.62]{cloture}{Confirmation du passage au statut clôturé}
+Après la consultation, le praticien sélectionne la ligne de 15 h et choisit le statut \emph{Clôturé}. Le dialogue rappelle le nom du patient et l'heure. Après validation, la ligne reste visible dans l'historique.
+\shot{termine-detail}{Rendez-vous de 15 h clôturé dans l'espace praticien}
+\section{Annulation et réactivation}
+Le praticien dispose aussi des statuts \emph{Confirmé} et \emph{Annulé}. Une annulation libère le créneau. Si le praticien réactive un rendez-vous annulé, le serveur vérifie de nouveau le créneau, les horaires et les autres rendez-vous du patient. Une réactivation échoue si la plage a déjà été attribuée.
+\clearpage
+\section{Administration du cabinet}
+L'administrateur définit les plages de travail pour chaque jour de la semaine. Les créneaux datés doivent rester dans ces plages. Le serveur refuse la suppression d'un horaire qui couvre encore un créneau actif.
+\shot{22-horaires-1320}{Configuration des horaires de travail des praticiens}
+L'administrateur associe un compte praticien à un membre de l'équipe. Le formulaire permet de modifier les droits et de désactiver un compte. Une règle impose de conserver au moins un administrateur actif.
+\shot{29-comptes-1320}{Gestion des comptes et des rôles}
+\clearpage
+\section{Indicateurs d'activité}
+La vue Statistiques affiche les totaux par statut et la répartition par praticien pour la période choisie. Le taux d'annulation rapporte les rendez-vous annulés à tous les rendez-vous de cette période. Si la période est vide, le service renvoie zéro.
+\[
+\text{Taux d'annulation}=\frac{\text{Rendez-vous annulés}}{\text{Total des rendez-vous}}\times 100
+\]
+Dans le scénario illustré, un rendez-vous sur sept est annulé. Le taux affiché est donc de 14,3\,\% après arrondi. Cette valeur décrit le jeu de test et non l'ensemble des données de démonstration.
+\shot{14-statistiques-1320}{Statistiques du jeu de test sur la période sélectionnée}
+\section{Import et export}
+Le secrétariat échange les données des patients et de l'agenda. L'administrateur gère le fichier des praticiens. Les commandes disponibles dépendent du profil connecté.
+\shot[.78]{15-csv-secretariat-1320}{Échanges CSV dans l'espace du secrétariat}
+\chapter{Validation et perspectives}
+\section{Méthode de validation}
+Les tests utilisent des bases temporaires distinctes des données du cabinet de démonstration. Les tests d'intégration sollicitent le serveur TCP avec de vrais clients et vérifient les réponses ainsi que les données persistées. Le scénario JavaFX ouvre les trois espaces, manipule les formulaires et provoque un conflit de réservation.
+
+Les rapports Maven Surefire consultés indiquent douze tests d'intégration et un scénario graphique, soit treize tests réussis, sans échec ni test ignoré. Les quatre scénarios minimaux du cahier des charges figurent dans le tableau ci-dessous.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}P{3.05cm}YYY@{}}
+\toprule
+\headcell{Entrée}&\headcell{Attendu}&\headcell{Observé}&\headcell{Traitement}\\\midrule
+Deux clients réservent le même créneau.&Une seule confirmation.&Un client obtient la réservation. L'autre reçoit une erreur.&Le serveur refuse la seconde demande.\\
+Annulation d'un rendez-vous confirmé.&La ligne quitte l'agenda actif.&Le rendez-vous reste dans l'historique. Le créneau est libre.&L'état du créneau revient à disponible.\\
+CSV avec une date impossible.&La ligne fautive est signalée.&Le serveur indique la ligne et annule l'import.&Retour arrière de la transaction.\\
+Praticien demandant l'agenda d'un collègue.&Accès limité à son agenda.&Seules ses consultations apparaissent, sans coordonnées des patients.&Filtrage côté serveur.\\
+Déplacement vers une plage occupée.&Réservation initiale conservée.&Le déplacement échoue et l'ancienne plage reste réservée.&Aucune modification partielle.\\
+Réactivation d'un rendez-vous annulé sur une plage libre.&Nouvelle confirmation.&Le rendez-vous réapparaît parmi les confirmations.&Contrôle de disponibilité avant écriture.\\
+\bottomrule
+\end{tabularx}
+\tabcap{Plan de tests et résultats observés}
+\end{center}
+\section{Reproduction des tests}
+Depuis le dossier contenant \code{pom.xml}, la commande \code{mvn test} exécute les tests d'intégration. Sous Linux, la commande suivante active également le scénario graphique sur un port distinct du serveur de démonstration.
+\begin{quote}\small\ttfamily
+MEDAGENDA\_SERVER\_PORT=15050 MEDAGENDA\_UI\_TEST=1 mvn test
+\end{quote}
+\clearpage
+\section{Comportement en cas de conflit}
+Le scénario graphique ouvre un formulaire de réservation puis fait intervenir un deuxième client. Celui-ci confirme le créneau avant la validation du premier formulaire. Le serveur refuse la demande devenue obsolète. Le message indique à la secrétaire qu'elle doit actualiser la liste.
+\shot[.55]{11-rendez-vous-conflit}{Message affiché après une réservation concurrente}
+Cette vérification relie deux aspects du projet. La base protège l'intégrité de l'agenda, tandis que l'interface aide l'utilisateur à poursuivre son travail en choisissant une autre plage.
+
+\section{Limites et perspectives}
+Les tests automatisés utilisent deux clients sur la même machine. Une validation sur deux postes physiques permettrait de vérifier la configuration du réseau local et le comportement lors d'une interruption de connexion. L'audit du projet documente aussi des essais MySQL antérieurs \cite{audit}. Les résultats de la présente campagne portent sur H2 et JavaFX.
+
+Le protocole TCP actuel transmet les données en clair. Avant toute utilisation avec des informations réelles, il faudrait protéger les échanges, revoir les règles d'accès et définir une politique de sauvegarde. Le projet reste un prototype pédagogique destiné à des données fictives.
+
+L'extension facultative du cahier des charges consiste à simuler des rappels de rendez-vous. Une évolution possible serait de produire une liste des consultations du lendemain et de simuler les notifications dans un journal local sans envoi externe.
+\front{Conclusion générale}
+MedAgenda répond au besoin d'organisation d'un cabinet fictif en réunissant les fonctions de secrétariat, de suivi des consultations et d'administration autour d'un agenda commun. Le parcours de Nora illustre cette continuité. La secrétaire retrouve sa fiche, réserve un créneau et vérifie la confirmation. Le praticien consulte ensuite son agenda et clôture la consultation.
+
+La principale difficulté concernait la concurrence entre utilisateurs. Une disponibilité affichée peut devenir obsolète avant la validation. Le serveur vérifie donc la demande au moment de l'écriture, dans une transaction JDBC. La contrainte d'unicité sur l'occupation complète cette protection. En cas de conflit, l'interface indique à l'utilisateur comment reprendre la réservation.
+
+La réalisation a mobilisé les notions du module de Java avancé dans un même système. Les collections et les flux structurent les traitements de l'agenda. Les sockets relient les clients au serveur. Les tâches JavaFX préservent la réactivité de l'interface pendant les échanges. Les treize tests réussis apportent des éléments de validation sur les scénarios couverts.
+
+La prochaine étape consiste à reproduire ces essais sur deux postes du réseau local. Cette vérification compléterait la démonstration du fonctionnement client-serveur dans les conditions prévues par le cahier des charges.
+\clearpage
+\phantomsection\addcontentsline{toc}{chapter}{Bibliographie}
+\renewcommand{\bibname}{Bibliographie}
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{cdc} Yassine Rhazali, \emph{Mini-projets Java avancé, mini-projet 04, Gestion des consultations d'un cabinet médical}, EMSI, sections 1 à 8, p. 10 et suivantes. Cahier des charges fourni pour le module.
+\bibitem{audit} Équipe MedAgenda, \emph{Audit ClinikFlow, mini-projet 04}, 24 décembre 2026. Document interne \code{AUDIT.md}, matrice des exigences et résultats d'intégration.
+\bibitem{jdbc} Oracle, \emph{Java SE 21 API, java.sql.Connection}. Documentation des transactions JDBC.\\
+\url{https://docs.oracle.com/en/java/javase/21/docs/api/java.sql/java/sql/Connection.html}
+\bibitem{streams} Oracle, \emph{Java SE 21 API, java.util.stream.Stream}. Documentation des opérations de filtrage et de tri.\\
+\url{https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/Stream.html}
+\bibitem{javafx} OpenJFX, \emph{JavaFX 21 API, javafx.concurrent.Task}. Documentation des tâches en arrière-plan.\\
+\url{https://openjfx.io/javadoc/21/javafx.graphics/javafx/concurrent/Task.html}
+\bibitem{sources} Zouheir Badr, Achraf Mabrouk et Jaouad Ouhammou, \emph{MedAgenda, dépôt ClinikFlow}, 2026. Code Java, schémas SQL, fichiers de démonstration, tests JUnit et captures JavaFX du projet.
+\end{thebibliography}
+\end{document}

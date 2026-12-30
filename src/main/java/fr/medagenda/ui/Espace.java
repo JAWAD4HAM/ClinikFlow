@@ -7,7 +7,7 @@ import javafx.scene.Parent;
 import javafx.scene.control.*;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
-import javafx.scene.layout.VBox;
+
 
 import java.io.IOException;
 import java.util.List;
@@ -15,7 +15,7 @@ import java.util.concurrent.Callable;
 import java.util.function.Consumer;
 
 final class Espace {
-    private static final int SEUIL_NAVIGATION = 880;
+    private static final int SEUIL_NAVIGATION = 1020;
     private static final String AGENDA = "M2 3h20v19H2z M5 1h2v5H5z M17 1h2v5h-2z M4 8v12h16V8z M7 11h3v3H7z M14 11h3v3h-3z";
     private static final String CRENEAUX = "M3 3h18v18H3z M5 5v14h14V5z M7 7h4v4H7z M13 7h4v4h-4z M7 13h4v4H7z";
     private static final String PERSONNES = "M12 3a4 4 0 1 1 0 8 4 4 0 1 1 0-8z M4 20v-2c0-3 4-5 8-5s8 2 8 5v2z";
@@ -39,15 +39,21 @@ final class Espace {
         this.client = client;
         Label compte = vue.noeud("compte");
         Label role = vue.noeud("role");
-        compte.setText(client.identifiant());
+        String nom = client.nomPraticien();
+        compte.setText(nom.isEmpty() ? client.identifiant() : nom);
+        if (!nom.isEmpty()) {
+            compte.setGraphic(Annuaire.portrait(nom, 38));
+            compte.setTooltip(new Tooltip(Annuaire.coordonnees(nom)));
+        }
         role.setText(client.role().toString());
+        if (!nom.isEmpty()) role.setText(client.identifiant());
         Button deconnecter = vue.noeud("deconnecter");
         deconnecter.setGraphic(Vue.icone(SORTIE));
         deconnecter.setTooltip(new Tooltip("Déconnexion"));
         deconnecter.setOnAction(e -> application.connexion(""));
         deconnecter.disableProperty().bind(application.occupe);
         contenu.disableProperty().bind(application.occupe);
-        VBox navigation = vue.noeud("navigation");
+        HBox navigation = vue.noeud("navigation");
         navigation.disableProperty().bind(application.occupe);
         HBox marqueLigne = vue.noeud("marqueLigne");
         String identite = compte.getText() + " · " + role.getText();
@@ -71,6 +77,8 @@ final class Espace {
         if (client.role() == Role.SECRETAIRE) {
             destination("Patients", "Recherchez et mettez à jour les fiches administratives.", PERSONNES,
                     () -> new ListesControleur(this).patients());
+            destination("Praticiens", "Coordonnées professionnelles de l’équipe du cabinet.", PERSONNES,
+                    () -> Annuaire.afficher(this));
         }
         if (client.role() == Role.ADMINISTRATEUR) {
             destination("Praticiens", "Gérez l’équipe du cabinet.", PERSONNES,
@@ -110,7 +118,8 @@ final class Espace {
         ToggleButton bouton = new ToggleButton(nom, Vue.icone(chemin));
         bouton.setAccessibleText(nom);
         bouton.setTooltip(new Tooltip(nom));
-        bouton.setMaxWidth(Double.MAX_VALUE);
+        bouton.setContentDisplay(javafx.scene.control.ContentDisplay.TOP);
+        bouton.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
         bouton.getStyleClass().add("destination");
         bouton.setToggleGroup(destinations);
         bouton.setOnAction(e -> {
@@ -123,20 +132,19 @@ final class Espace {
             feedback.setText("");
             contenu.getChildren().setAll(ouvrir.get());
         });
-        VBox navigation = vue.noeud("navigation");
+        HBox navigation = vue.noeud("navigation");
         navigation.getChildren().add(bouton);
     }
 
     private void adapter(boolean compact) {
-        VBox tiroir = vue.noeud("tiroir");
-        for (var racine : List.of(vue.<Parent>noeud("marque"), vue.<Parent>noeud("identite"))) {
+        HBox tiroir = vue.noeud("tiroir");
+        for (var racine : List.of(vue.<javafx.scene.Node>noeud("marque"), vue.<Parent>noeud("identite"))) {
             racine.setVisible(!compact);
             racine.setManaged(!compact);
         }
-        for (Toggle t : destinations.getToggles()) {
-            var b = (ToggleButton) t;
-            b.setText(compact ? "" : b.getAccessibleText());
-        }
+        var symbole = vue.<javafx.scene.Node>noeud("symbole");
+        symbole.setManaged(compact);
+        symbole.setVisible(compact);
         Button deconnexion = vue.noeud("deconnecter");
         deconnexion.setText(compact ? "" : "Déconnexion");
         tiroir.getStyleClass().remove("tiroir-compact");

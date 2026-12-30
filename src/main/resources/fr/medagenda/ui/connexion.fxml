@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
-<?import javafx.scene.shape.SVGPath?>
+<?import javafx.scene.image.*?>
 <GridPane xmlns:fx="http://javafx.com/fxml/1" styleClass="connexion">
     <columnConstraints>
         <ColumnConstraints percentWidth="52"/>
@@ -14,12 +14,12 @@
     <StackPane fx:id="panneauConnexion" GridPane.columnIndex="1">
         <VBox fx:id="formulaire" styleClass="connexion-formulaire" spacing="16" maxWidth="560" maxHeight="-Infinity">
             <HBox alignment="CENTER_LEFT" spacing="10">
-                <StackPane styleClass="marque">
-                    <SVGPath content="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z" styleClass="croix"/>
-                </StackPane>
-                <Label text="MedAgenda" styleClass="nom-application"/>
+                <ImageView fx:id="marque" accessibleText="MedAgenda" fitHeight="40" preserveRatio="true">
+                    <image><Image url="@medagenda.png"/></image>
+                </ImageView>
             </HBox>
             <Label text="Connexion" styleClass="titre"/>
+            <ComboBox fx:id="comptes" promptText="Comptes mémorisés" maxWidth="Infinity"/>
             <VBox spacing="4">
                 <Label fx:id="etiquetteIdentifiant" text="Identifiant" styleClass="etiquette"/>
                 <TextField fx:id="identifiant" accessibleText="Identifiant"/>
@@ -28,6 +28,7 @@
                 <Label fx:id="etiquetteSecret" text="Mot de passe" styleClass="etiquette"/>
                 <PasswordField fx:id="secret" accessibleText="Mot de passe"/>
             </VBox>
+            <CheckBox fx:id="memoriser" text="Mémoriser mon identifiant et mon mot de passe"/>
             <Button fx:id="connecter" text="Se connecter" styleClass="primaire" defaultButton="true" maxWidth="Infinity"/>
             <Label fx:id="message" styleClass="message-erreur, avis" wrapText="true" maxWidth="Infinity"/>
         </VBox>

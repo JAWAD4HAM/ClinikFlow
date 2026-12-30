@@ -83,8 +83,8 @@ Le serveur crée les tables à partir du [schéma MySQL](src/main/resources/sche
 | Rôle | Identifiant | Mot de passe |
 | --- | --- | --- |
 | Secrétaire | `secretariat` | `SecreDemo21!` |
-| Praticien · Dr Lina Benali | `praticien` | `PratiDemo21!` |
-| Praticien · Dr Yassine Amrani | `praticien2` | `PratiDemo22!` |
+| Praticien · Dr Lina Benali | `lina.benali` | `LinaDemo27!` |
+| Praticien · Dr Yassine Amrani | `yassine.amrani` | `YassineDemo27!` |
 | Administrateur | `admin` | `AdminDemo21!` |
 
 Dans **Fichiers CSV**, le compte secrétaire peut importer [`patients_demo.csv`](demo/patients_demo.csv) puis [`rendezvous.csv`](demo/rendezvous.csv). Consultez ensuite l’agenda des 8 et 9 février 2027. Le compte administrateur importe [`praticiens.csv`](demo/praticiens.csv) séparément. Les fichiers d’exemple montrent les en-têtes et le format attendu.
